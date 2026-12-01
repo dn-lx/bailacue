@@ -1,0 +1,79 @@
+/* Modern polish layer: loaded last. Softer surfaces, depth, pill controls, calmer motion. */
+:root{--radius:20px;--radius-sm:12px;--shadow-1:0 1px 2px #0b2a660d,0 6px 18px #0b2a660f;--shadow-2:0 2px 4px #0b2a6610,0 16px 40px #0b2a661c;--shadow:var(--shadow-2);--ease:cubic-bezier(.2,.7,.2,1);--line:#e3e9f3}
+[data-theme=dark]{--shadow-1:0 1px 2px #0006,0 6px 18px #0004;--shadow-2:0 2px 4px #0007,0 16px 40px #0006;--line:#243249}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;background:var(--bg)}
+html{scroll-behavior:smooth}
+::selection{background:#1465ff33}
+
+/* Type */
+h1{letter-spacing:-1.2px;font-weight:700}h2{letter-spacing:-.4px;font-weight:700}h3,h4{font-weight:650}
+.eyebrow{font-weight:800}
+
+/* Shell: translucent bars with a hairline, not boxes */
+.topbar{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.sidebar{border-right:1px solid var(--line);box-shadow:1px 0 0 #fff0}
+.sidebar nav a{border-radius:var(--radius-sm);transition:background .18s var(--ease),color .18s var(--ease),transform .18s var(--ease)}
+.sidebar nav a:hover{background:var(--soft)}
+.sidebar nav a[aria-current=page],.sidebar nav a.active{background:var(--soft);color:var(--blue);font-weight:700;box-shadow:inset 3px 0 0 var(--blue)}
+.source-nav button{border-radius:var(--radius-sm);transition:background .18s var(--ease)}
+.source-nav button:hover{background:var(--soft)}
+.brand-mark{border-radius:11px;box-shadow:var(--shadow-1)}
+.nav-count,.mix-count{border-radius:999px}
+
+/* Buttons: pill, depth on primary, gentle press */
+.button,.button.small{border-radius:999px;font-weight:700;transition:transform .16s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
+.button.primary{background:linear-gradient(180deg,#2b78ff,var(--blue));box-shadow:0 1px 0 #ffffff40 inset,0 6px 16px #1465ff40}
+.button.primary:hover:not(:disabled){background:linear-gradient(180deg,#1f6dff,var(--blue-hover));box-shadow:0 1px 0 #ffffff40 inset,0 10px 24px #1465ff52;transform:translateY(-1px)}
+.button:active:not(:disabled){transform:translateY(0) scale(.98)}
+.button.subtle{box-shadow:var(--shadow-1)}.button.subtle:hover:not(:disabled){border-color:#1465ff55;background:var(--soft)}
+.icon-button{border-radius:999px;transition:background .18s var(--ease),transform .16s var(--ease)}
+.icon-button:hover{background:var(--soft)}.icon-button:active{transform:scale(.94)}
+
+/* Cards */
+.video-card{border-radius:var(--radius);border-color:var(--line);box-shadow:var(--shadow-1);transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease)}
+.video-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-2);border-color:#1465ff33}
+.card-visual{border-radius:0;transition:filter .25s var(--ease)}
+.card-visual img,.card-visual video{transition:transform .5s var(--ease)}
+.video-card:hover .card-visual img{transform:scale(1.04)}
+.video-grid{gap:22px}
+.card-content{padding:14px 16px 12px}
+.dance-badge{border-radius:999px;padding:5px 10px;font-weight:800;letter-spacing:.3px;box-shadow:0 2px 8px #0b1a3322;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tag,.card-tags .tag{border-radius:999px}
+.favorite-button,.card-visual .favorite-button{border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.today-banner{border-radius:var(--radius);box-shadow:var(--shadow-1);border-color:transparent;background:linear-gradient(135deg,var(--soft),color-mix(in srgb,var(--soft) 55%,var(--surface)))}
+.connection-card,.numbering-card,.settings-card,.editor-panel,.stream-publisher{border-radius:var(--radius);box-shadow:var(--shadow-1)}
+
+/* Controls */
+.segmented{border-radius:999px;padding:4px;background:var(--soft)}
+.segmented button{border-radius:999px;transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.segmented button.active{box-shadow:var(--shadow-1);color:var(--blue);font-weight:700}
+.field input,.field textarea,.field select,.search-box input,.filters select,.picker-search,.label-picker>summary{border-radius:var(--radius-sm);background:var(--surface);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+.field input:hover,.field textarea:hover,.field select:hover,.search-box input:hover,.filters select:hover{border-color:#1465ff66}
+.field input:focus,.field textarea:focus,.field select:focus,.search-box input:focus,.filters select:focus,.picker-search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px #1465ff26}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #739dffcc;outline-offset:3px;border-radius:999px}
+
+/* Dialogs and player */
+dialog{border-radius:24px;border-color:transparent;box-shadow:0 30px 120px #050c1c66,0 0 0 1px var(--line)}
+dialog::backdrop{background:#070d1cb3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog[open]{animation:pop .24s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+#full-stage{border-radius:18px;box-shadow:var(--shadow-2)}
+#media-controls{background:linear-gradient(180deg,#18243a,#121c2e)}
+#media-controls .media-play{box-shadow:0 6px 20px #0006;transition:transform .16s var(--ease),background .2s var(--ease)}
+#media-controls .media-play:hover:not(:disabled){transform:scale(1.06)}
+#media-controls #media-speed,#media-controls .loop-controls button{border-radius:999px}
+.toast{border-radius:999px;box-shadow:var(--shadow-2)}
+.password-visibility{border-radius:999px}
+
+/* Page entrance */
+#page>*{animation:rise .4s var(--ease) both}
+#page>*:nth-child(2){animation-delay:.04s}#page>*:nth-child(3){animation-delay:.08s}#page>*:nth-child(n+4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Mobile bottom bar floats */
+@media(max-width:720px){
+ .sidebar{border-top:0;box-shadow:0 -8px 30px #0b2a6620;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+ .sidebar nav a[aria-current=page],.sidebar nav a.active{box-shadow:none}
+ .video-grid{gap:18px 14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
