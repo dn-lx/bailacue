@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Tabs } from "expo-router";
 import { Icon, type IconName } from "../../components/ui";
-import { useTheme } from "../../components/theme";
+import { shadow, useTheme } from "../../components/theme";
 export default function TabLayout() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -21,12 +21,13 @@ export default function TabLayout() {
         tabBarInactiveTintColor: t.muted,
         tabBarStyle: {
           backgroundColor: t.surface,
-          borderTopColor: t.border,
+          borderTopWidth: 0,
+          ...shadow(t.dark, 2),
           height: 64 + Math.max(8, insets.bottom),
           paddingTop: 7,
           paddingBottom: Math.max(8, insets.bottom),
         },
-        tabBarLabelStyle: { fontFamily: "DMSans_500Medium", fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: "DMSans_500Medium", fontSize: 11, letterSpacing: 0.2 },
       }}
     >
       {tabs.map((tab) => (
@@ -38,9 +39,9 @@ export default function TabLayout() {
             tabBarIcon: ({ color, focused }) => (
               <View
                 style={{
-                  width: 48,
+                  width: 56,
                   height: 32,
-                  borderRadius: 14,
+                  borderRadius: 16,
                   backgroundColor: focused ? t.soft : "transparent",
                   alignItems: "center",
                   justifyContent: "center",

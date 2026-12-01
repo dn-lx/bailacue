@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { type Video } from "../core/types";
 import { formatTime } from "../core/practice";
 import { Badge, Icon, Txt } from "./ui";
-import { useTheme } from "./theme";
+import { radius, shadow, useTheme } from "./theme";
 export function VideoCard({
   video,
   featured = false,
@@ -24,12 +24,13 @@ export function VideoCard({
       style={({ pressed }) => ({
         borderWidth: 1,
         borderColor: t.border,
-        borderRadius: 20,
+        borderRadius: radius.lg,
+        ...shadow(t.dark),
         flexDirection: featured ? "column" : "row",
         alignItems: featured ? undefined : "stretch",
         overflow: "hidden",
         backgroundColor: t.surface,
-        opacity: pressed ? 0.8 : 1,
+        opacity: pressed ? 0.9 : 1,
       })}
     >
       <View
@@ -51,9 +52,11 @@ export function VideoCard({
         ) : null}
         <View
           style={{
-            backgroundColor: "#080D18DD",
-            padding: featured ? 14 : 8,
+            backgroundColor: "#1465FFEE",
+            padding: featured ? 16 : 10,
             borderRadius: 40,
+            borderWidth: 2,
+            borderColor: "#FFFFFF55",
           }}
         >
           <Icon name="play" color="#FFFFFF" size={26} />
@@ -71,8 +74,8 @@ export function VideoCard({
             right: 6,
             bottom: 6,
             backgroundColor: "#080D18E6",
-            borderRadius: 7,
-            paddingHorizontal: 8,
+            borderRadius: 999,
+            paddingHorizontal: 9,
             paddingVertical: 4,
           }}
         >

@@ -15,7 +15,7 @@ import {
   Empty,
   Icon,
 } from "../../components/ui";
-import { useTheme } from "../../components/theme";
+import { radius, shadow, useTheme } from "../../components/theme";
 import { VideoCard } from "../../components/VideoCard";
 import { useLibrary } from "../../services/store";
 import { localDay, weekStart } from "../../core/practice";
@@ -63,7 +63,15 @@ export default function Today() {
     >
       <LinearGradient
         colors={[t.heroStart, t.brandBlack]}
-        style={{ padding: 22, borderRadius: 22, overflow: "hidden", gap: 14 }}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          padding: 26,
+          borderRadius: radius.xl,
+          overflow: "hidden",
+          gap: 14,
+          ...shadow(t.dark, 2),
+        }}
       >
         <View
           style={{
@@ -78,10 +86,10 @@ export default function Today() {
         </View>
         <Badge tone="accent">A LITTLE EVERY DAY</Badge>
         <Txt
-          size={30}
+          size={34}
           color="#FFFFFF"
           weight="display"
-          style={{ maxWidth: 300, lineHeight: 36 }}
+          style={{ maxWidth: 300, lineHeight: 40, letterSpacing: -0.6 }}
         >
           Find your rhythm.
         </Txt>

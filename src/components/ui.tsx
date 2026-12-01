@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { useTheme } from "./theme";
+import { radius, shadow, useTheme } from "./theme";
 export function Mark({
   size = 44,
   onDark = false,
@@ -90,7 +90,7 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke={color ?? t.ink}
-      strokeWidth={1.7}
+      strokeWidth={1.9}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -170,11 +170,12 @@ export function Card({
           backgroundColor: t.surface,
           minWidth: 0,
           maxWidth: "100%",
-          borderRadius: 20,
-          padding: 18,
+          borderRadius: radius.lg,
+          padding: 20,
           borderWidth: 1,
           borderColor: t.border,
           gap: 12,
+          ...shadow(t.dark),
         },
         style,
       ]}
@@ -225,14 +226,15 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         {
-          minHeight: 48,
+          minHeight: 50,
           maxWidth: "100%",
           flexShrink: 1,
-          paddingHorizontal: 18,
+          paddingHorizontal: 22,
           paddingVertical: 12,
-          borderRadius: 16,
+          borderRadius: radius.pill,
           backgroundColor: bg,
-          opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
+          ...(variant === "primary" && !disabled ? shadow(t.dark) : null),
+          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
           alignItems: "center",
           justifyContent: "center",
           flexDirection: "row",
@@ -273,7 +275,7 @@ export function Chip({
         justifyContent: "center",
         paddingHorizontal: 15,
         paddingVertical: 11,
-        borderRadius: 24,
+        borderRadius: radius.pill,
         backgroundColor: selected ? t.primary : t.soft,
         borderWidth: 1,
         borderColor: selected ? t.primary : t.border,
@@ -295,8 +297,8 @@ export function Badge({
       style={{
         alignSelf: "flex-start",
         maxWidth: "100%",
-        borderRadius: 8,
-        paddingHorizontal: 9,
+        borderRadius: radius.pill,
+        paddingHorizontal: 11,
         paddingVertical: 5,
         backgroundColor:
           tone === "soft"
@@ -321,6 +323,7 @@ export function Badge({
 }
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const t = useTheme();
+  const [focused, setFocused] = React.useState(false);
   return (
     <View style={{ gap: 7, flexGrow: 1 }}>
       <Txt size={13} weight="bold">
@@ -330,12 +333,20 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         accessibilityLabel={label}
         placeholderTextColor={t.muted}
         {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
         style={[
           {
-            minHeight: 50,
-            borderWidth: 1,
-            borderColor: t.border,
-            borderRadius: 14,
+            minHeight: 52,
+            borderWidth: focused ? 2 : 1,
+            borderColor: focused ? t.primary : t.border,
+            borderRadius: radius.md,
             padding: 14,
             color: t.ink,
             fontSize: 15,
@@ -372,8 +383,8 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: 20,
-          paddingBottom: 40,
-          gap: 20,
+          paddingBottom: 48,
+          gap: 22,
           width: "100%",
           maxWidth: 850,
           alignSelf: "center",
@@ -387,7 +398,11 @@ export function Screen({
             }}
           >
             <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-              <Txt size={28} weight="display">
+              <Txt
+                size={32}
+                weight="display"
+                style={{ letterSpacing: -0.6, lineHeight: 38 }}
+              >
                 {title}
               </Txt>
               {subtitle ? <Txt color={t.muted}>{subtitle}</Txt> : null}
@@ -411,8 +426,14 @@ export function Empty({
 }) {
   const t = useTheme();
   return (
-    <Card style={{ alignItems: "center", paddingVertical: 32 }}>
-      <View style={{ backgroundColor: t.soft, padding: 16, borderRadius: 20 }}>
+    <Card style={{ alignItems: "center", paddingVertical: 36 }}>
+      <View
+        style={{
+          backgroundColor: t.soft,
+          padding: 18,
+          borderRadius: radius.pill,
+        }}
+      >
         <Icon name="play" size={28} />
       </View>
       <Txt size={22} weight="display">
