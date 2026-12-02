@@ -77,3 +77,7 @@ dialog[open]{animation:pop .24s var(--ease)}
  .video-grid{gap:18px 14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Surfaces never nest: a panel inside a dialog or another panel is flat with a smaller radius. */
+:is(dialog,.editor-panel,.connection-card,.settings-card) :is(.stream-publisher,.connection-card,.numbering-card,.settings-card){box-shadow:none;border-radius:var(--radius-sm)}
+.section-heading h2{font-weight:700}
