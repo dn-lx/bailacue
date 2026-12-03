@@ -135,6 +135,7 @@ Deno.serve(async request => {
         !["Salsa", "Bachata"].includes(source.dance)) return response({ error: "Select a published BailaCue original." }, 404, cors);
     const key = `v1/${source.dance.toLowerCase()}/${source.providerId}/${body.quality}/${body.filename}`;
     const uploadUrl = await presign("PUT", key, storage, 300, "video/mp4");
-    return response({ key, uploadUrl }, 201, cors);
+    const headUrl = await presign("HEAD", key, storage, 300);
+    return response({ key, uploadUrl, headUrl }, 201, cors);
   } catch { return response({ error: "Could not confirm the original video or prepare its R2 upload." }, 503, cors); }
 });
