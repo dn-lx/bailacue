@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 
 const encode = value => encodeURIComponent(value).replace(/[!'()*]/g, char =>
   '%' + char.charCodeAt(0).toString(16).toUpperCase());
@@ -24,7 +24,7 @@ export function presignR2({ method, key, contentType = '', expires = 60, config,
   }
   const host = `${config.account}.r2.cloudflarestorage.com`;
   const path = '/' + encode(config.bucket) + '/' + key.split('/').map(encode).join('/');
-  const amzDate = now.toISOString().replace(/[:-]|.\d{3}/g, '').slice(0, 15) + 'Z';
+  const amzDate = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const date = amzDate.slice(0, 8);
   const scope = `${date}/auto/s3/aws4_request`;
   const params = new URLSearchParams([
@@ -43,7 +43,7 @@ export function presignR2({ method, key, contentType = '', expires = 60, config,
     ? `content-type:${contentType.trim()}\nhost:${host}\n`
     : `host:${host}\n`;
   const canonical = [method, path, canonicalQuery, canonicalHeaders, signedHeaders, 'UNSIGNED-PAYLOAD'].join('\n');
-  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, hex(Buffer.from(canonical))].join('\n');
+  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, createHash('sha256').update(canonical).digest('hex')].join('\n');
   const dateKey = hmac('AWS4' + config.secretKey, date);
   const regionKey = hmac(dateKey, 'auto');
   const serviceKey = hmac(regionKey, 's3');
