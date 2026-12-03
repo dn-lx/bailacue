@@ -120,9 +120,8 @@ unchanged. The video player has a **Quality** control: Auto (prefer 720p),
 keeps the same video identity and attempts to keep the same playback position.
 If an optimized file is unavailable, it tries the original.
 
-You can repeat the import whenever additional videos are converted; use
-the newest **full** generated manifest. This avoids overwriting older
-optimized copy mappings with a partial file.
+The import merges entries into the published manifest and replaces only the
+qualities included in the imported file.
 
 ## Quality and safeguards
 
@@ -132,13 +131,15 @@ optimized copy mappings with a partial file.
 | 720p | 1280 × 720 | H.264/AAC | Default |
 | 1080p | 1920 × 1080 | H.264/AAC | High-quality viewing |
 
-Portrait orientation is preserved. No rendition is scaled above the
-original dimensions. All outputs are **MP4 + fast-start**; this is a
-manually selectable set of MP4 versions, **not HLS adaptive streaming**.
+Portrait orientation is preserved. The local FFmpeg worker caps output to
+the Original; the website compressor may upscale dimensions when creating a
+requested quality. All outputs are MP4; this is a selectable set of MP4
+versions, not HLS adaptive streaming.
 
 - Original files never move or overwrite.
-- Optimized copies are stored only in the new Salsa/Bachata folders under:
-  https://drive.google.com/drive/folders/1CErkH8BmExpKGZXHSl1hnDbs6fgr08PQ
+- The local FFmpeg worker's legacy outputs stay in dedicated Drive folders.
+  Migrated copies are copied to private R2, while their Drive files remain as
+  rollback. New website compressed copies are written directly to R2.
 - Temporary local video bytes are deleted after each completed conversion.
 - Downloaded size, output codec, dimensions and uploaded size are validated.
 - Existing conversions are discovered via Google Drive `appProperties`.
@@ -146,10 +147,9 @@ manually selectable set of MP4 versions, **not HLS adaptive streaming**.
 - Originals continue to use Google Drive. R2 serves only published optimized
   renditions; the site never exposes R2 credentials in browser code.
 
-The files in this repository do not convert anything on their own.
-They need a real computer running FFmpeg with Google Drive credentials
-and sufficient quota. The current code has been exercised in automated
-lint/type/build/syntax tests, not yet against all actual 266 sources.
+The local FFmpeg tools need a real computer running FFmpeg and Google Drive
+credentials. The R2 migration requires a bucket-scoped R2 token and a stable
+connection; review the dry-run inventory before starting the upload.
 
 ## Interrupted upload and batch recovery
 
