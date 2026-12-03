@@ -23,7 +23,7 @@ export function createR2UploadHandler({ catalogue: library = catalogue, publicCo
   async function knownSource(videoId) {
     const local = library.videos.find(item => item.id === videoId);
     if (local) return local;
-    const encoded = encodeURIComponent('drive:' + videoId);
+    const encoded = encodeURIComponent('drive:drive:' + videoId);
     const response = await fetcher(`${supabase}/rest/v1/bailacue_web_content?select=payload&key=eq.${encoded}`, {
       headers: { apikey: key }, cache: 'no-store', signal: AbortSignal.timeout(6000),
     });
