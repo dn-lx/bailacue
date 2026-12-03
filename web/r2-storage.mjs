@@ -2,7 +2,6 @@ import { createHash, createHmac } from 'node:crypto';
 
 const encode = value => encodeURIComponent(value).replace(/[!'()*]/g, char =>
   '%' + char.charCodeAt(0).toString(16).toUpperCase());
-const hex = value => Buffer.from(value).toString('hex');
 const hmac = (key, value) => createHmac('sha256', key).update(value).digest();
 
 export function r2Config(env) {
@@ -36,7 +35,7 @@ export function presignR2({ method, key, contentType = '', expires = 60, config,
   ]);
   const canonicalQuery = [...params.entries()]
     .map(([name, value]) => [encode(name), encode(value)])
-    .sort(([a, av], [b, bv]) => a.localeCompare(b) || av.localeCompare(bv))
+    .sort(([a, av], [b, bv]) => (a < b ? -1 : a > b ? 1 : av < bv ? -1 : av > bv ? 1 : 0))
     .map(([name, value]) => `${name}=${value}`).join('&');
   const signedHeaders = contentType ? 'content-type;host' : 'host';
   const canonicalHeaders = contentType
