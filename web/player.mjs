@@ -1,9 +1,15 @@
 import { embedUrl } from './core.mjs';
 import { formatTime } from './studio-model.mjs';
 import { chooseRendition, renditions } from './optimized-delivery.mjs';
+export function renditionUrl(copy) {
+  return copy?.r2Key
+    ? `/api/r2-video?key=${encodeURIComponent(copy.r2Key)}`
+    : `/api/drive-video/${copy?.driveId || ''}`;
+}
+export function renditionIdentity(copy) { return copy?.r2Key || copy?.driveId || ''; }
 export function preferredPlaybackRendition(entry, excluded = []) {
   const copies = renditions(entry);
-  return ['720p', '1080p', '360p'].map(quality => copies.find(copy => copy.quality === quality && !excluded.includes(copy.driveId))).find(Boolean) || null;
+  return ['720p', '1080p', '360p'].map(quality => copies.find(copy => copy.quality === quality && !excluded.includes(renditionIdentity(copy)))).find(Boolean) || null;
 }
 const paths = {
   play: '<path d="m9 5 12 9-12 9Z" fill="currentColor" stroke="none"/>',
@@ -179,7 +185,7 @@ export class StudioPlayer {
         if (generation !== this.generation) return;
         const media = document.createElement('video'); media.controls = false; media.playsInline = true; media.preload = 'auto';
         media.src = localUrl || (optimizedCopy
-          ? `/api/drive-video/${optimizedCopy.driveId}`
+          ? renditionUrl(optimizedCopy)
           : (this.token() ? `/drive-media/${video.providerId}` : `/api/drive-video/${video.providerId}`));
         media.setAttribute('aria-label', `${video.title} video`);
         this.media = media; this.kind = 'native'; this.frame.replaceChildren(media); this.updateFullscreen();
@@ -209,8 +215,10 @@ export class StudioPlayer {
         media.addEventListener('playing', () => { if (generation === this.generation && media === this.media) { this.frame.setAttribute('aria-busy', 'false'); this.dismissLoading(); this.status('Playing · BailaCue player'); } });
         media.addEventListener('error', () => {
           if (generation !== this.generation || media !== this.media) return;
-          const sourceSegments = (media.getAttribute('src') || '').split('/');
-          const currentFileId = sourceSegments.length === 4 && sourceSegments[1] === 'api' && sourceSegments[2] === 'drive-video' ? sourceSegments[3] : null;
+          const mediaUrl = new URL(media.getAttribute('src') || '', location.href);
+          const sourceSegments = mediaUrl.pathname.split('/');
+          const currentFileId = sourceSegments.length === 4 && sourceSegments[1] === 'api' && sourceSegments[2] === 'drive-video'
+            ? sourceSegments[3] : mediaUrl.pathname === '/api/r2-video' ? mediaUrl.searchParams.get('key') : null;
           if (video.provider === 'drive' && currentFileId && currentFileId !== video.providerId) {
             // This also covers errors after a manual quality change, not just
             // failures of the first optimized file selected on open().
@@ -222,7 +230,7 @@ export class StudioPlayer {
               this.playbackQuality = alternative.quality;
               this.updateQualityControls(video);
               this.status('Trying another available playback quality…');
-              media.src = '/api/drive-video/' + alternative.driveId;
+              media.src = renditionUrl(alternative);
               media.load();
               if (previousPosition > 0) media.addEventListener('loadedmetadata', () => {
                 try { media.currentTime = Math.min(previousPosition, Number.isFinite(media.duration) ? media.duration : previousPosition); } catch {}
@@ -310,7 +318,7 @@ export class StudioPlayer {
     this.playbackQuality = variant?.quality || 'original';
     this.updateQualityControls(this.video);
     const src = variant
-      ? '/api/drive-video/' + variant.driveId
+      ? renditionUrl(variant)
       : (this.token() ? '/drive-media/' + this.video.providerId : '/api/drive-video/' + this.video.providerId);
     if (this.media.getAttribute('src') === src) return;
     const current = this.current();
