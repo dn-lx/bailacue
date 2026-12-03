@@ -1,9 +1,10 @@
 import { embedUrl } from './core.mjs';
 import { formatTime } from './studio-model.mjs';
 import { chooseRendition, renditions } from './optimized-delivery.mjs';
+import publicConfig from './public-config.json' with { type: 'json' };
 export function renditionUrl(copy) {
   return copy?.r2Key
-    ? `/api/r2-video?key=${encodeURIComponent(copy.r2Key)}`
+    ? `${publicConfig.supabaseUrl}/functions/v1/bailacue-r2/media?key=${encodeURIComponent(copy.r2Key)}`
     : `/api/drive-video/${copy?.driveId || ''}`;
 }
 export function renditionIdentity(copy) { return copy?.r2Key || copy?.driveId || ''; }
@@ -218,7 +219,7 @@ export class StudioPlayer {
           const mediaUrl = new URL(media.getAttribute('src') || '', location.href);
           const sourceSegments = mediaUrl.pathname.split('/');
           const currentFileId = sourceSegments.length === 4 && sourceSegments[1] === 'api' && sourceSegments[2] === 'drive-video'
-            ? sourceSegments[3] : mediaUrl.pathname === '/api/r2-video' ? mediaUrl.searchParams.get('key') : null;
+            ? sourceSegments[3] : mediaUrl.pathname.endsWith('/functions/v1/bailacue-r2/media') ? mediaUrl.searchParams.get('key') : null;
           if (video.provider === 'drive' && currentFileId && currentFileId !== video.providerId) {
             // This also covers errors after a manual quality change, not just
             // failures of the first optimized file selected on open().
