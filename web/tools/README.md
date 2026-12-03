@@ -148,8 +148,8 @@ versions, not HLS adaptive streaming.
   renditions; the site never exposes R2 credentials in browser code.
 
 The local FFmpeg tools need a real computer running FFmpeg and Google Drive
-credentials. The R2 migration requires a bucket-scoped R2 token and a stable
-connection; review the dry-run inventory before starting the upload.
+credentials. The R2 migration uses the bucket-scoped token stored in Supabase
+and a stable connection; review the dry-run inventory before starting upload.
 
 ## Interrupted upload and batch recovery
 
@@ -190,7 +190,7 @@ production, develop, and Netlify deploy-preview origins to use `GET`, `HEAD`,
 and `PUT` with the `Content-Type` header.
 
 Set these encrypted Supabase Edge Function Secrets for the
-`bailacue-r2` function: `BAILACUE_R2_ACCOUNT_ID`, `BAILACUE_R2_BUCKET`,
-`BAILACUE_R2_ACCESS_KEY_ID`, and `BAILACUE_R2_SECRET_ACCESS_KEY`. Use an R2
+`bailacue-r2` function: `R2_ACCOUNT_ID`, `R2_BUCKET`,
+`R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY`. Use an R2
 token scoped to this bucket with Object Read & Write. Do not put credentials
 in Netlify, browser config, or source control.
