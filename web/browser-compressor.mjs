@@ -112,8 +112,13 @@ async function encode(source, quality, filename, report, signal) {
 function addRendition(manifest, video, copy, quality) {
   const entries = (manifest?.entries || []).map(entry => ({ sourceId: entry.sourceId, dance: entry.dance, renditions: renditions(entry) }));
   const existing = entries.find(entry => entry.sourceId === video.id);
-  if (existing?.renditions.some(item => item.quality === quality && item.folderId === copy.folderId)) return null;
-  const rendition = { quality, driveId: copy.providerId, folderId: copy.folderId, filename: copy.filename, size: copy.size };
+  const isR2 = typeof copy.r2Key === 'string';
+  const identity = isR2 ? copy.r2Key : copy.providerId;
+  if (existing?.renditions.some(item => item.quality === quality &&
+      (item.r2Key || item.driveId) === identity)) return null;
+  const rendition = isR2
+    ? { quality, r2Key: copy.r2Key, filename: copy.filename, size: copy.size }
+    : { quality, driveId: copy.providerId, folderId: copy.folderId, filename: copy.filename, size: copy.size };
   if (existing) existing.renditions = [...existing.renditions.filter(item => item.quality !== quality), rendition];
   else entries.push({ sourceId: video.id, dance: video.dance, renditions: [rendition] });
   const next = parseOptimizedManifest({ version: 2, rootFolderId: OPTIMIZED_ROOT, preset: OPTIMIZED_PRESET, entries });
@@ -125,6 +130,7 @@ let controller;
 const automatic = new Map();
 
 export function pendingCopies(_video, entry) {
+  if (!entry) return [...QUALITIES];
   const published = new Set(renditions(entry).map(item => item.quality));
   // Probe the Original only after a conversion starts. Catalogue dimensions can
   // be absent or stale, so they must not hide a missing playback copy.
@@ -145,6 +151,8 @@ export function renderBrowserCompressor(panel, ctx) {
       <div class="compress-settings">
         <div class="compress-actions">
           <button class="button primary" type="button" id="browser-compress-start">Start compression</button>
+          <button class="button subtle" type="button" id="browser-r2-import">Import R2 migration manifest</button>
+          <input type="file" id="browser-r2-manifest" accept="application/json,.json" hidden>
           <button class="button subtle" type="button" id="browser-compress-stop" hidden>Stop batch</button>
         </div>
       </div>
@@ -164,6 +172,44 @@ export function renderBrowserCompressor(panel, ctx) {
     </footer>`;
   const start = panel.querySelector('button#browser-compress-start');
   const stop = panel.querySelector('button#browser-compress-stop');
+  const importButton = panel.querySelector('#browser-r2-import');
+  const importFile = panel.querySelector('#browser-r2-manifest');
+  importButton.onclick = () => importFile.click();
+  importFile.onchange = async () => {
+    const file = importFile.files?.[0];
+    importFile.value = '';
+    if (!file || controller || !ctx.admin.isAdmin) return;
+    try {
+      const incoming = parseOptimizedManifest(JSON.parse(await file.text()));
+      if (!incoming || !incoming.entries.some(entry => renditions(entry).some(copy => copy.r2Key))) {
+        throw new Error('Choose a valid R2 migration manifest.');
+      }
+      const rows = await ctx.admin.readContent('optimized:manifest');
+      const current = rows.find(row => row.key === 'optimized:manifest')?.payload;
+      const parsed = current == null ? null : parseOptimizedManifest(current);
+      if (current != null && !parsed) throw new Error('The published playback manifest could not be read safely.');
+      const merged = new Map((parsed?.entries || []).map(entry => [entry.sourceId, {
+        sourceId: entry.sourceId, dance: entry.dance, renditions: renditions(entry),
+      }]));
+      for (const entry of incoming.entries) {
+        const previous = merged.get(entry.sourceId) || { sourceId: entry.sourceId, dance: entry.dance, renditions: [] };
+        for (const copy of renditions(entry)) previous.renditions = [
+          ...previous.renditions.filter(old => old.quality !== copy.quality), copy,
+        ];
+        merged.set(entry.sourceId, previous);
+      }
+      const combined = parseOptimizedManifest({
+        version: 2, rootFolderId: OPTIMIZED_ROOT, preset: OPTIMIZED_PRESET,
+        entries: [...merged.values()],
+      });
+      if (!combined) throw new Error('The combined playback manifest failed validation.');
+      await ctx.publishOptimizedManifest(combined);
+      status.textContent = 'R2 migration manifest published. The playback list is refreshing.';
+      void scan();
+    } catch (error) {
+      status.textContent = error.message || 'Could not import the R2 migration manifest.';
+    }
+  };
   const status = panel.querySelector('[role="status"]');
   const progress = panel.querySelector('progress');
   const missingList = panel.querySelector('#browser-compress-missing');
@@ -171,7 +217,7 @@ export function renderBrowserCompressor(panel, ctx) {
   let scanVersion = 0;
   async function scan() {
     const version = ++scanVersion;
-    pending.textContent = ctx.connection.connected ? 'Checking both Drive collections…' : 'Connect Google Drive above to check conversions.';
+    pending.textContent = ctx.connection.connected ? 'Checking Drive originals and the R2 manifest…' : 'Connect Google Drive above to check conversions.';
     missingList.replaceChildren();
     try {
       const [salsa, bachata] = await Promise.all(['Salsa', 'Bachata'].map(collection =>
@@ -190,7 +236,7 @@ export function renderBrowserCompressor(panel, ctx) {
       const convertibleCount = incomplete.filter(item => item.convertible.length).length;
       pending.textContent = incomplete.length
         ? `${incomplete.length} videos are missing versions; ${convertibleCount} can be created from their Originals, upscaling when needed.${ctx.connection.connected ? '' : ' Connect Drive to check the live folders and start conversion.'}`
-        : ctx.connection.connected ? 'All videos have all three compressed versions in Drive.' : 'Connect Drive to verify the catalogue against the live folders.';
+        : ctx.connection.connected ? 'All videos have all three compressed versions in R2.' : 'Connect Drive to verify the catalogue against the live folders.';
       const list = panel.ownerDocument.createElement('div');
       list.className = 'compress-missing-list';
       for (const { video, missing, convertible } of incomplete) {
@@ -227,6 +273,7 @@ export function renderBrowserCompressor(panel, ctx) {
   void scan();
   function setRunning(running) {
     start.disabled = running || !ctx.connection.connected;
+    importButton.disabled = running || !ctx.admin.isAdmin;
     stop.hidden = !running;
     progress.hidden = !running;
     missingList.querySelectorAll('.compress-create-button').forEach(button => {
@@ -268,7 +315,7 @@ export function renderBrowserCompressor(panel, ctx) {
         if (raw != null && !parsed) throw new Error('The existing playback manifest could not be read safely.');
         return parsed;
       };
-      report('Checking Drive and existing copies…', 0);
+      report('Checking originals and existing R2 copies…', 0);
       const [originals, manifest] = await Promise.all([
         only || Promise.all([ctx.connection.list('Salsa'), ctx.connection.list('Bachata')]).then(lists => lists.flatMap(list => list.videos)), readManifest(),
       ]);
@@ -294,17 +341,32 @@ export function renderBrowserCompressor(panel, ctx) {
           for (const quality of missing) {
             signal.throwIfAborted();
             try {
-              const copy = await ctx.connection.browserCopy(video, quality, signal);
-              let result = copy.existing;
+              const legacyDriveUpload = typeof ctx.admin.presignR2Upload !== 'function';
+              const planned = legacyDriveUpload
+                ? await ctx.connection.browserCopy(video, quality, signal) : null;
+              let result = planned?.existing || null;
               if (!result) {
                 source ??= await (loadingSource ??= openSource(video, ctx.connection, step, signal));
                 if (!compressionSize(source.width, source.height, quality)) {
                   throw new Error(`Could not determine output dimensions for ${quality} from the Original.`);
                 }
-                const encoded = await encode(source, quality, copy.name, step, signal);
+                const base = (video.filename || 'video').replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9_.()-]+/g, '-').slice(0, 60) || 'video';
+                const filename = `${base}-${video.providerId.slice(0, 10)}-${quality}.mp4`;
+                const encoded = await encode(source, quality, filename, step, signal);
                 try {
-                  result = await ctx.connection.uploadBrowserCopy(video, copy, encoded.file,
-                    (bytes, total) => step(`Uploading ${quality} to Drive…`, bytes / total), signal);
+                  if (legacyDriveUpload) {
+                    result = await ctx.connection.uploadBrowserCopy(video, planned, encoded.file,
+                      (bytes, total) => step(`Uploading ${quality} to Drive…`, bytes / total), signal);
+                  } else {
+                    const signed = await ctx.admin.presignR2Upload(video, quality, filename, encoded.file.size, signal);
+                    step(`Uploading ${quality} to Cloudflare R2…`, 0);
+                    const response = await fetch(signed.uploadUrl, {
+                      method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: encoded.file, signal,
+                    });
+                    if (!response.ok) throw new Error(`R2 rejected the ${quality} upload (${response.status}).`);
+                    result = { r2Key: signed.key, filename, size: encoded.file.size };
+                    step(`Uploaded ${quality} to Cloudflare R2.`, 1);
+                  }
                 } finally { await encoded.remove?.(); }
               }
               signal.throwIfAborted();

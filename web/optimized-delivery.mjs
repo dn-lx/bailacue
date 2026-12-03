@@ -37,20 +37,21 @@ export function parseOptimizedManifest(input) {
     for (const variant of variants) {
       if (!variant || typeof variant !== 'object' || Array.isArray(variant) ||
           !QUALITIES.includes(variant.quality) ||
-          !FILE_ID.test(variant.driveId || '') ||
-          !isOptimizedFolder(raw.dance, variant.folderId) ||
+          !(FILE_ID.test(variant.driveId || '') || (typeof variant.r2Key === 'string' &&
+            new RegExp('^v1/' + raw.dance.toLowerCase() + '/' + raw.sourceId.slice(6) + '/' + variant.quality + '/[A-Za-z0-9_.()-]{1,190}\\.mp4$', 'i').test(variant.r2Key))) ||
+          (variant.driveId && !isOptimizedFolder(raw.dance, variant.folderId)) ||
           !Number.isSafeInteger(variant.size) || variant.size < 1024 ||
           typeof variant.filename !== 'string' || !NAME.test(variant.filename) ||
-          seenQualities.has(variant.quality) || seenIds.has(variant.driveId)) return null;
-      seenQualities.add(variant.quality); seenIds.add(variant.driveId);
+          seenQualities.has(variant.quality) || (variant.driveId && seenIds.has(variant.driveId))) return null;
+      seenQualities.add(variant.quality); if (variant.driveId) seenIds.add(variant.driveId);
     }
     seenSources.add(raw.sourceId);
     if (legacy) entries.push({ ...raw });
     else entries.push({
       sourceId: raw.sourceId, dance: raw.dance,
       renditions: variants.map(v => ({
-        quality: v.quality, driveId: v.driveId,
-        folderId: v.folderId, filename: v.filename, size: v.size,
+        quality: v.quality, ...(v.driveId ? { driveId: v.driveId, folderId: v.folderId } : { r2Key: v.r2Key }),
+        filename: v.filename, size: v.size,
       })),
     });
   }

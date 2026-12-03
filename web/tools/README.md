@@ -1,18 +1,20 @@
 # BailaCue free multi-video conversion studio
 
 BailaCue supports a **local desktop browser** for uploading several raw videos,
-converting them into separate **360p, 720p and 1080p** H.264/AAC MP4 copies
-where the original has sufficient resolution, and saving them in Google Drive.
-No paid transcoding, Cloudflare Stream or video hosting product is required.
+converting them into separate **360p, 720p and 1080p** H.264/AAC MP4 copies.
+The BailaCue website stores new playback copies in private Cloudflare R2.
+This local conversion helper remains available for batch processing and can
+copy the existing Drive derivatives into R2. No originals are moved or changed.
 
 The existing original library currently contains **266 videos (44.69 GiB)**.
-No originals are modified or deleted. All processing is performed with the free
-FFmpeg/ffprobe programs on your own computer, and originals and optimized
-copies are held in their respective, fixed Google Drive folders.
+No originals are modified or deleted. Local batch processing uses free
+FFmpeg/ffprobe programs on your computer. Raw originals stay in the fixed
+Google Drive folders; the R2 migration copies the existing derivatives while
+leaving their Drive copies available as a rollback.
 
-**Important cost distinction:** the software has no conversion fee, but
-Google Drive's storage quota still applies. Additional optimized copies can
-consume substantial space; estimate the available quota before the full batch.
+**Storage note:** the current 360p/720p/1080p derivatives total about 10.96 GB,
+slightly above R2's 10 GB monthly free storage allowance. Additional storage
+and future uploads can add charges.
 The local machine also needs free temporary disk space and a stable Internet
 connection.
 
@@ -105,11 +107,11 @@ silently execute FFmpeg inside the Android browser or on Netlify.
 ## Publish quality choices in BailaCue
 
 Open [BailaCue develop](https://develop--bailacue.netlify.app/#upload),
-sign in as administrator, and go to **Add videos**. If you used the local
-studio to upload new originals, connect Google from BailaCue and click
-**Refresh both collections** so these new original IDs enter the catalogue.
-Then select the downloaded manifest under **Free video optimization** and
-press **Publish optimized copies**.
+sign in as administrator, and go to **Add videos**. For the existing library,
+run the R2 migration below and import its generated JSON with **Import R2
+migration manifest** in Video compression. For future web uploads, upload each
+Original to Drive as usual; the owner-only compressor creates the missing
+playback versions directly in R2.
 
 BailaCue validates that every quality version belongs to the corresponding
 original, then keeps the original ID, title, ratings, labels, and metadata
@@ -118,9 +120,8 @@ unchanged. The video player has a **Quality** control: Auto (prefer 720p),
 keeps the same video identity and attempts to keep the same playback position.
 If an optimized file is unavailable, it tries the original.
 
-You can repeat the import whenever additional videos are converted; use
-the newest **full** generated manifest. This avoids overwriting older
-optimized copy mappings with a partial file.
+The import merges entries into the published manifest and replaces only the
+qualities included in the imported file.
 
 ## Quality and safeguards
 
@@ -130,25 +131,25 @@ optimized copy mappings with a partial file.
 | 720p | 1280 × 720 | H.264/AAC | Default |
 | 1080p | 1920 × 1080 | H.264/AAC | High-quality viewing |
 
-Portrait orientation is preserved. No rendition is scaled above the
-original dimensions. All outputs are **MP4 + fast-start**; this is a
-manually selectable set of MP4 versions, **not HLS adaptive streaming**.
+Portrait orientation is preserved. The local FFmpeg worker caps output to
+the Original; the website compressor may upscale dimensions when creating a
+requested quality. All outputs are MP4; this is a selectable set of MP4
+versions, not HLS adaptive streaming.
 
 - Original files never move or overwrite.
-- Optimized copies are stored only in the new Salsa/Bachata folders under:
-  https://drive.google.com/drive/folders/1CErkH8BmExpKGZXHSl1hnDbs6fgr08PQ
+- The local FFmpeg worker's legacy outputs stay in dedicated Drive folders.
+  Migrated copies are copied to private R2, while their Drive files remain as
+  rollback. New website compressed copies are written directly to R2.
 - Temporary local video bytes are deleted after each completed conversion.
 - Downloaded size, output codec, dimensions and uploaded size are validated.
 - Existing conversions are discovered via Google Drive `appProperties`.
 - Legacy paid Stream integration code remains gated off; this free workflow never calls it and does not activate provider billing.
-- Google Drive still serves bytes through BailaCue's existing bounded media
-  proxy. Quality and start time depend on public Drive access/quota/network;
-  it is not a guaranteed CDN or instant playback.
+- Originals continue to use Google Drive. R2 serves only published optimized
+  renditions; the site never exposes R2 credentials in browser code.
 
-The files in this repository do not convert anything on their own.
-They need a real computer running FFmpeg with Google Drive credentials
-and sufficient quota. The current code has been exercised in automated
-lint/type/build/syntax tests, not yet against all actual 266 sources.
+The local FFmpeg tools need a real computer running FFmpeg and Google Drive
+credentials. The R2 migration uses the bucket-scoped token stored in Supabase
+and a stable connection; review the dry-run inventory before starting upload.
 
 ## Interrupted upload and batch recovery
 
@@ -157,3 +158,39 @@ Every local-browser original is indexed with a SHA-256 checksum in its Google Dr
 During a large backfill, a broken/unavailable source is reported and skipped so the remaining videos can still finish. The generated manifest is checkpointed after each completed resolution, and rerunning retries only missing versions.
 
 A local browser HTTP connection may drop during a long conversion. Inspect the Drive folder and rerun; the local helper searches completed copies before scheduling work. The computer must remain awake and online.
+
+## Migrate existing Drive copies to R2
+
+Inventory the existing Drive derivatives. This dry run does not need R2
+credentials or a Supabase sign-in:
+
+```sh
+python web/tools/migrate_r2.py --oauth-client /path/to/desktop-client.json
+```
+
+The default is a dry run. To copy the 360p/720p/1080p objects and configure
+browser uploads, run:
+
+```sh
+python web/tools/migrate_r2.py --oauth-client /path/to/desktop-client.json --upload
+```
+
+For `--upload`, the script prompts for the BailaCue administrator sign-in
+locally (the password is not saved). Supabase checks the administrator and
+returns short-lived R2 upload and verification URLs. R2 credentials remain in
+Supabase Edge Function Secrets; they are not needed in Netlify or on the
+computer. The script verifies object sizes, writes
+`bailacue-r2-manifest.json`, and leaves all Drive files unchanged. In the
+BailaCue admin site, import that file with **Import R2 migration manifest** to
+publish the quality mappings. New website uploads also use the Supabase
+function to upload optimized copies directly to R2.
+
+Configure the bucket CORS once in Cloudflare R2 to allow the BailaCue
+production, develop, and Netlify deploy-preview origins to use `GET`, `HEAD`,
+and `PUT` with the `Content-Type` header.
+
+Set these encrypted Supabase Edge Function Secrets for the
+`bailacue-r2` function: `R2_ACCOUNT_ID`, `R2_BUCKET`,
+`R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY`. Use an R2
+token scoped to this bucket with Object Read & Write. Do not put credentials
+in Netlify, browser config, or source control.
