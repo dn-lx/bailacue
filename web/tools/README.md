@@ -161,8 +161,8 @@ A local browser HTTP connection may drop during a long conversion. Inspect the D
 
 ## Migrate existing Drive copies to R2
 
-After setting the scoped R2 access key and secret as local environment
-variables (never commit or paste them into chat), inventory the Drive copies:
+Inventory the existing Drive derivatives. This dry run does not need R2
+credentials or a Supabase sign-in:
 
 ```sh
 python web/tools/migrate_r2.py --oauth-client /path/to/desktop-client.json
@@ -172,17 +172,25 @@ The default is a dry run. To copy the 360p/720p/1080p objects and configure
 browser uploads, run:
 
 ```sh
-python web/tools/migrate_r2.py --oauth-client /path/to/desktop-client.json --upload --configure-cors
+python web/tools/migrate_r2.py --oauth-client /path/to/desktop-client.json --upload
 ```
 
-The script verifies object sizes, writes `bailacue-r2-manifest.json`, and does
-not delete Drive files. In the BailaCue admin site, import that file with
-**Import R2 migration manifest** to publish the quality mappings. New web
-uploads continue to preserve each Original in Drive and write only the encoded
-quality copies to R2.
+For `--upload`, the script prompts for the BailaCue administrator sign-in
+locally (the password is not saved). Supabase checks the administrator and
+returns short-lived R2 upload and verification URLs. R2 credentials remain in
+Supabase Edge Function Secrets; they are not needed in Netlify or on the
+computer. The script verifies object sizes, writes
+`bailacue-r2-manifest.json`, and leaves all Drive files unchanged. In the
+BailaCue admin site, import that file with **Import R2 migration manifest** to
+publish the quality mappings. New website uploads also use the Supabase
+function to upload optimized copies directly to R2.
 
-Netlify requires these **secret runtime** variables for private media links
-and upload signing: `BAILACUE_R2_ACCOUNT_ID`, `BAILACUE_R2_BUCKET`,
+Configure the bucket CORS once in Cloudflare R2 to allow the BailaCue
+production, develop, and Netlify deploy-preview origins to use `GET`, `HEAD`,
+and `PUT` with the `Content-Type` header.
+
+Set these encrypted Supabase Edge Function Secrets for the
+`bailacue-r2` function: `BAILACUE_R2_ACCOUNT_ID`, `BAILACUE_R2_BUCKET`,
 `BAILACUE_R2_ACCESS_KEY_ID`, and `BAILACUE_R2_SECRET_ACCESS_KEY`. Use an R2
-token scoped to this bucket with object read/write. Do not put credentials in
-`.env.example`, browser config, or source control.
+token scoped to this bucket with Object Read & Write. Do not put credentials
+in Netlify, browser config, or source control.
