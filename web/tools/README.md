@@ -107,11 +107,9 @@ silently execute FFmpeg inside the Android browser or on Netlify.
 ## Publish quality choices in BailaCue
 
 Open [BailaCue develop](https://develop--bailacue.netlify.app/#upload),
-sign in as administrator, and go to **Add videos**. For the existing library,
-run the R2 migration below and import its generated JSON with **Import R2
-migration manifest** in Video compression. For future web uploads, upload each
-Original to Drive as usual; the owner-only compressor creates the missing
-playback versions directly in R2.
+sign in as administrator, and go to **Add videos**. Upload each Original to
+Drive as usual; the owner-only compressor creates the missing playback versions
+directly in R2 and publishes the playback mappings automatically.
 
 BailaCue validates that every quality version belongs to the corresponding
 original, then keeps the original ID, title, ratings, labels, and metadata
@@ -180,10 +178,10 @@ locally (the password is not saved). Supabase checks the administrator and
 returns short-lived R2 upload and verification URLs. R2 credentials remain in
 Supabase Edge Function Secrets; they are not needed in Netlify or on the
 computer. The script verifies object sizes, writes
-`bailacue-r2-manifest.json`, and leaves all Drive files unchanged. In the
-BailaCue admin site, import that file with **Import R2 migration manifest** to
-publish the quality mappings. New website uploads also use the Supabase
-function to upload optimized copies directly to R2.
+`bailacue-r2-manifest.json`, and leaves all Drive files unchanged. The website
+no longer offers a migration manifest import; the existing library has already
+been migrated. New website uploads use the Supabase function to upload
+optimized copies directly to R2 and publish their playback mappings.
 
 Configure the bucket CORS once in Cloudflare R2 to allow the BailaCue
 production, develop, and Netlify deploy-preview origins to use `GET`, `HEAD`,
