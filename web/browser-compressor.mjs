@@ -1,4 +1,4 @@
-import { COMPRESSED_FOLDERS, OPTIMIZED_PRESET, OPTIMIZED_ROOT, QUALITIES, parseOptimizedManifest, renditions } from './optimized-delivery.mjs';
+import { OPTIMIZED_PRESET, OPTIMIZED_ROOT, QUALITIES, parseOptimizedManifest, renditions } from './optimized-delivery.mjs';
 
 const PROFILES = {
   '360p': { width: 640, height: 360, bitrate: 600_000 },
@@ -145,12 +145,12 @@ const automatic = new Map();
 
 export function pendingCopies(_video, entry) {
   if (!entry) return [...QUALITIES];
-  const published = new Set(renditions(entry).map(item => item.quality));
+  const published = new Set(renditions(entry).filter(item => item.r2Key).map(item => item.quality));
   // Probe the Original only after a conversion starts. Catalogue dimensions can
   // be absent or stale, so they must not hide a missing playback copy.
   return QUALITIES.filter(quality => !published.has(quality));
 }
-export function renderBrowserCompressor(panel, ctx) {
+export function renderBrowserCompressor(panel, ctx, operations = { openSource, encode, uploadR2Copy }) {
   if (!ctx.admin.isAdmin) return;
   panel.hidden = false;
   panel.innerHTML = `
@@ -175,7 +175,7 @@ export function renderBrowserCompressor(panel, ctx) {
         <ul class="compress-resolutions" aria-label="Output resolutions">
           <li title="Maximum output resolution is limited by the Original">360p</li><li title="Maximum output resolution is limited by the Original">720p</li><li title="Maximum output resolution is limited by the Original">1080p</li>
         </ul>
-        <p class="compress-note">All copies are encoded directly from the Original. The converter upscales when needed to create 360p, 720p, or 1080p outputs; upscaling changes pixel dimensions, not source detail.</p>
+        <p class="compress-note">Compressed copies are created from the original in Drive and saved directly to Cloudflare R2. The converter upscales when needed to create 360p, 720p, or 1080p outputs; upscaling changes pixel dimensions, not source detail.</p>
 
       </div>
     </div>
@@ -244,7 +244,7 @@ export function renderBrowserCompressor(panel, ctx) {
       const published = new Map((manifest?.entries || []).map(entry => [entry.sourceId, entry]));
       const incomplete = [...salsa, ...bachata].map(video => {
         const entry = published.get(video.id);
-        const missing = QUALITIES.filter(quality => !renditions(entry).some(copy => copy.quality === quality));
+        const missing = pendingCopies(video, entry);
         return { video, missing, convertible: pendingCopies(video, entry) };
       }).filter(item => item.missing.length);
       const convertibleCount = incomplete.filter(item => item.convertible.length).length;
@@ -317,6 +317,10 @@ export function renderBrowserCompressor(panel, ctx) {
       return;
     }
     if (!ctx.connection.connected) return;
+    if (typeof ctx.admin.presignR2Upload !== 'function') {
+      status.textContent = 'Cloudflare R2 upload is unavailable. Reconnect or refresh and try again.';
+      return;
+    }
     const run = async () => {
       const { signal } = controller;
       const report = (message, value) => {
@@ -355,34 +359,24 @@ export function renderBrowserCompressor(panel, ctx) {
           for (const quality of missing) {
             signal.throwIfAborted();
             try {
-              const legacyDriveUpload = typeof ctx.admin.presignR2Upload !== 'function';
-              const planned = legacyDriveUpload
-                ? await ctx.connection.browserCopy(video, quality, signal) : null;
-              let result = planned?.existing || null;
-              if (!result) {
-                source ??= await (loadingSource ??= openSource(video, ctx.connection, step, signal));
+                source ??= await (loadingSource ??= operations.openSource(video, ctx.connection, step, signal));
                 if (!compressionSize(source.width, source.height, quality)) {
                   throw new Error(`Could not determine output dimensions for ${quality} from the Original.`);
                 }
                 const base = (video.filename || 'video').replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9_.()-]+/g, '-').slice(0, 60) || 'video';
                 const filename = `${base}-${video.providerId.slice(0, 10)}-${quality}.mp4`;
-                const encoded = await encode(source, quality, filename, step, signal);
+                const encoded = await operations.encode(source, quality, filename, step, signal);
+                let result;
                 try {
-                  if (legacyDriveUpload) {
-                    result = await ctx.connection.uploadBrowserCopy(video, planned, encoded.file,
-                      (bytes, total) => step(`Uploading ${quality} to Drive…`, bytes / total), signal);
-                  } else {
-                    const signed = await ctx.admin.presignR2Upload(video, quality, filename, encoded.file.size, signal);
-                    step(`Uploading ${quality} to Cloudflare R2…`, 0);
-                    result = await uploadR2Copy(signed, encoded.file, quality, signal);
-                    step(`Uploaded ${quality} to Cloudflare R2.`, 1);
-                  }
+                  const signed = await ctx.admin.presignR2Upload(video, quality, filename, encoded.file.size, signal);
+                  step(`Uploading ${quality} to Cloudflare R2…`, 0);
+                  result = await operations.uploadR2Copy(signed, encoded.file, quality, signal);
+                  step(`Uploaded ${quality} to Cloudflare R2.`, 1);
                 } finally { await encoded.remove?.(); }
-              }
-              signal.throwIfAborted();
-              const next = addRendition(await readManifest(), video, result, quality);
-              if (next) await ctx.publishOptimizedManifest(next);
-              saved++;
+                signal.throwIfAborted();
+                const next = addRendition(await readManifest(), video, result, quality);
+                if (next) await ctx.publishOptimizedManifest(next);
+                saved++;
             } catch (error) { recordFailure(`${video.filename} (${quality})`, error); }
           }
         } catch (error) { recordFailure(video.filename, error); }

@@ -30,7 +30,8 @@ test('resolution profiles preserve aspect ratio and upscale Originals to request
   assert.deepEqual(compressionSize(1080, 1920, '1080p'), { width: 1080, height: 1920 });
   assert.deepEqual(compressionSize(320, 240, '360p'), { width: 480, height: 360 });
   assert.deepEqual(compressionSize(1280, 720, '1080p'), { width: 1920, height: 1080 });
-  assert.deepEqual(pendingCopies(original, { renditions: [{ quality: '720p' }] }), ['360p', '1080p']);
+  assert.deepEqual(pendingCopies(original, { renditions: [{ quality: '720p', r2Key: 'existing' }] }), ['360p', '1080p']);
+  assert.deepEqual(pendingCopies(original, { renditions: [{ quality: '720p', driveId: 'legacy' }] }), QUALITIES);
 });
 
 test('Drive copy naming is simple and older names are recovered by original ID and quality', async () => {
@@ -50,27 +51,55 @@ test('Drive copy naming is simple and older names are recovered by original ID a
   assert.equal((await connection.browserCopy(original, '720p')).name, '0072-originalClip01-720p.mp4');
 });
 
-function fixture(files, beforeCopy = () => {}) {
+function fixture(files, beforeCopy = () => {}, r2Available = true, initialManifest = undefined) {
   const { window } = new JSDOM('<section hidden></section>');
   const panel = window.document.querySelector('section');
   const calls = [], registered = [];
-  let manifest;
+  let manifest = initialManifest;
   const ctx = {
-    admin: { isAdmin: true, readContent: async () => manifest ? [{ key: 'optimized:manifest', payload: manifest }] : [] },
-    connection: { connected: true, list: async dance => ({ videos: files.filter(video => video.dance === dance) }), browserCopy: async (video, quality) => {
-      calls.push([video.id, quality]);
-      beforeCopy(quality);
-      return { existing: { providerId: `${video.providerId}-${quality}`, filename: `0072-${quality}.mp4`,
-        folderId: COMPRESSED_FOLDERS[video.dance], size: 2048 } };
-    } },
+    admin: { isAdmin: true, readContent: async () => manifest ? [{ key: 'optimized:manifest', payload: manifest }] : [],
+      presignR2Upload: async (video, quality, filename) => {
+        calls.push([video.id, quality]); beforeCopy(quality);
+        return { key: `v1/${video.dance.toLowerCase()}/${video.providerId}/${quality}/${filename}` };
+      } },
+    connection: { connected: true, list: async dance => ({ videos: files.filter(video => video.dance === dance) }),
+      uploadBrowserCopy: async () => { throw new Error('Compressed files must not be uploaded to Drive'); } },
     videos: () => [],
     optimizedFor: video => manifest?.entries.find(entry => entry.sourceId === video.id),
     ensureDriveOriginal: async video => registered.push(video.id),
     publishOptimizedManifest: async value => { manifest = value; },
   };
-  renderBrowserCompressor(panel, ctx);
+  const operations = {
+    openSource: async () => ({ width: 1920, height: 1080, close: async () => {} }),
+    encode: async (_source, _quality, filename) => ({ file: new File([new Uint8Array(2048)], filename), remove: async () => {} }),
+    uploadR2Copy: async (signed, file) => ({ r2Key: signed.key, filename: file.name, size: file.size }),
+  };
+  if (!r2Available) delete ctx.admin.presignR2Upload;
+  renderBrowserCompressor(panel, ctx, operations);
   return { window, panel, calls, registered, manifest: () => manifest };
 }
+
+test('compression never falls back to Drive when R2 is unavailable', async () => {
+  const f = fixture([original], () => {}, false);
+  await f.panel.querySelector('#browser-compress-start').onclick();
+  assert.match(f.panel.querySelector('[role=status]').textContent, /Cloudflare R2 upload is unavailable/);
+  assert.equal(f.calls.length, 0);
+  assert.equal(f.manifest(), undefined);
+});
+
+test('Start compression replaces a Drive-only rendition with an R2 copy', async () => {
+  const { OPTIMIZED_ROOT, OPTIMIZED_PRESET } = await import('../optimized-delivery.mjs');
+  const initial = { version: 2, rootFolderId: OPTIMIZED_ROOT, preset: OPTIMIZED_PRESET, entries: [{
+    sourceId: original.id, dance: 'Salsa', renditions: [
+      { quality: '360p', driveId: 'legacyCopy123', folderId: COMPRESSED_FOLDERS.Salsa, filename: '0072-360p.mp4', size: 2048 },
+      ...['720p', '1080p'].map(quality => ({ quality, r2Key: `v1/salsa/${original.providerId}/${quality}/0072-${quality}.mp4`, filename: `0072-${quality}.mp4`, size: 2048 })),
+    ],
+  }] };
+  const f = fixture([original], () => {}, true, initial);
+  await f.panel.querySelector('#browser-compress-start').onclick();
+  assert.deepEqual(f.calls, [[original.id, '360p']]);
+  assert.ok(f.manifest().entries[0].renditions.every(copy => copy.r2Key));
+});
 
 test('missing copies can be created per video even when catalogue dimensions are absent', async () => {
   const unknownSize = { ...original, width: 0, height: 0 };
