@@ -20,10 +20,16 @@ h1{letter-spacing:-1.2px;font-weight:700}h2{letter-spacing:-.4px;font-weight:700
 .brand-mark{border-radius:11px;box-shadow:var(--shadow-1)}
 .nav-count,.mix-count{border-radius:999px}
 
-/* Buttons: pill, depth on primary, gentle press */
+/* Buttons: calm colours, clear labels and gentle press */
 .button,.button.small{border-radius:999px;font-weight:700;transition:transform .16s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
-.button.primary{background:linear-gradient(180deg,#2b78ff,var(--blue));box-shadow:0 1px 0 #ffffff40 inset,0 6px 16px #1465ff40}
-.button.primary:hover:not(:disabled){background:linear-gradient(180deg,#1f6dff,var(--blue-hover));box-shadow:0 1px 0 #ffffff40 inset,0 10px 24px #1465ff52;transform:translateY(-1px)}
+.button.primary{background:#e6efff;color:#204a96;border-color:#cdddf8;box-shadow:var(--shadow-1)}
+.button.primary:hover:not(:disabled){background:#d9e7ff;border-color:#b5ccf2;box-shadow:var(--shadow-1)}
+[data-theme=dark] .button.primary{background:#263c60;color:#e5efff;border-color:#3b5277;box-shadow:var(--shadow-1)}
+[data-theme=dark] .button.primary:hover:not(:disabled){background:#304b73;border-color:#536f9a}
+.button.danger{background:#fbe8e9;color:#962431;border-color:#efcdd0;box-shadow:var(--shadow-1)}
+.button.danger:hover:not(:disabled){background:#f6dadd}
+[data-theme=dark] .button.danger{background:#5b3038;color:#ffe7e9;border-color:#80505a}
+[data-theme=dark] .button.danger:hover:not(:disabled){background:#71404a}
 .button:active:not(:disabled){transform:translateY(0) scale(.98)}
 .button.subtle{box-shadow:var(--shadow-1)}.button.subtle:hover:not(:disabled){border-color:#1465ff55;background:var(--soft)}
 .icon-button{border-radius:999px;transition:background .18s var(--ease),transform .16s var(--ease)}
