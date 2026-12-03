@@ -38,46 +38,7 @@ export function parseOptimizedManifest(input) {
       if (!variant || typeof variant !== 'object' || Array.isArray(variant) ||
           !QUALITIES.includes(variant.quality) ||
           !(FILE_ID.test(variant.driveId || '') || (typeof variant.r2Key === 'string' &&
-            new RegExp('^v1/' + raw.dance.toLowerCase() + '/[A-Za-z0-9_-]{10,100}/' + variant.quality + '/[A-Za-z0-9_.()-]{1,190}\\.mp4
-    }
-    seenSources.add(raw.sourceId);
-    if (legacy) entries.push({ ...raw });
-    else entries.push({
-      sourceId: raw.sourceId, dance: raw.dance,
-      renditions: variants.map(v => ({
-        quality: v.quality, ...(v.driveId ? { driveId: v.driveId, folderId: v.folderId } : { r2Key: v.r2Key }),
-        filename: v.filename, size: v.size,
-      })),
-    });
-  }
-  return { version: input.version, rootFolderId: OPTIMIZED_ROOT, preset: input.preset, entries };
-}
-
-export function optimizedForSource(manifest, sourceId) {
-  if (!manifest || !SOURCE_ID.test(sourceId || '')) return null;
-  return manifest.entries.find(entry => entry.sourceId === sourceId) || null;
-}
-
-export function renditions(entry) {
-  if (!entry) return [];
-  return Array.isArray(entry.renditions) ? entry.renditions :
-    (FILE_ID.test(entry.driveId || '') ? [{ quality: '720p', driveId: entry.driveId, folderId: entry.folderId, filename: entry.filename, size: entry.size }] : []);
-}
-export function chooseRendition(entry, quality = '720p') {
-  return renditions(entry).find(item => item.quality === quality) || null;
-}
-
-export function asOptimizedFile(entry, selected = chooseRendition(entry) || renditions(entry)[0]) {
-  if (!entry || !selected || !SOURCE_ID.test(entry.sourceId || '')) return null;
-  return {
-    id: 'drive:' + selected.driveId,
-    provider: 'drive', providerId: selected.driveId,
-    dance: entry.dance, folderId: selected.folderId,
-    filename: selected.filename, size: selected.size, sourceId: entry.sourceId,
-    optimizedPreset: Array.isArray(entry.renditions) ? OPTIMIZED_PRESET : LEGACY_PRESET,
-  };
-}
-, 'i').test(variant.r2Key))) ||
+            new RegExp('^v1/' + raw.dance.toLowerCase() + '/' + raw.sourceId.slice(6) + '/' + variant.quality + '/[A-Za-z0-9_.()-]{1,190}\\.mp4$', 'i').test(variant.r2Key))) ||
           (variant.driveId && !isOptimizedFolder(raw.dance, variant.folderId)) ||
           !Number.isSafeInteger(variant.size) || variant.size < 1024 ||
           typeof variant.filename !== 'string' || !NAME.test(variant.filename) ||
@@ -89,8 +50,8 @@ export function asOptimizedFile(entry, selected = chooseRendition(entry) || rend
     else entries.push({
       sourceId: raw.sourceId, dance: raw.dance,
       renditions: variants.map(v => ({
-        quality: v.quality, driveId: v.driveId,
-        folderId: v.folderId, filename: v.filename, size: v.size,
+        quality: v.quality, ...(v.driveId ? { driveId: v.driveId, folderId: v.folderId } : { r2Key: v.r2Key }),
+        filename: v.filename, size: v.size,
       })),
     });
   }
