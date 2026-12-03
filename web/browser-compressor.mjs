@@ -112,8 +112,13 @@ async function encode(source, quality, filename, report, signal) {
 function addRendition(manifest, video, copy, quality) {
   const entries = (manifest?.entries || []).map(entry => ({ sourceId: entry.sourceId, dance: entry.dance, renditions: renditions(entry) }));
   const existing = entries.find(entry => entry.sourceId === video.id);
-  if (existing?.renditions.some(item => item.quality === quality && item.r2Key === copy.r2Key)) return null;
-  const rendition = { quality, r2Key: copy.r2Key, filename: copy.filename, size: copy.size };
+  const isR2 = typeof copy.r2Key === 'string';
+  const identity = isR2 ? copy.r2Key : copy.providerId;
+  if (existing?.renditions.some(item => item.quality === quality &&
+      (item.r2Key || item.driveId) === identity)) return null;
+  const rendition = isR2
+    ? { quality, r2Key: copy.r2Key, filename: copy.filename, size: copy.size }
+    : { quality, driveId: copy.providerId, folderId: copy.folderId, filename: copy.filename, size: copy.size };
   if (existing) existing.renditions = [...existing.renditions.filter(item => item.quality !== quality), rendition];
   else entries.push({ sourceId: video.id, dance: video.dance, renditions: [rendition] });
   const next = parseOptimizedManifest({ version: 2, rootFolderId: OPTIMIZED_ROOT, preset: OPTIMIZED_PRESET, entries });
@@ -125,6 +130,7 @@ let controller;
 const automatic = new Map();
 
 export function pendingCopies(_video, entry) {
+  if (!entry) return [...QUALITIES];
   const published = new Set(renditions(entry).map(item => item.quality));
   // Probe the Original only after a conversion starts. Catalogue dimensions can
   // be absent or stale, so they must not hide a missing playback copy.
@@ -335,24 +341,34 @@ export function renderBrowserCompressor(panel, ctx) {
           for (const quality of missing) {
             signal.throwIfAborted();
             try {
-              source ??= await (loadingSource ??= openSource(video, ctx.connection, step, signal));
-              if (!compressionSize(source.width, source.height, quality)) {
-                throw new Error(`Could not determine output dimensions for ${quality} from the Original.`);
+              const legacyDriveUpload = typeof ctx.admin.presignR2Upload !== 'function';
+              const planned = legacyDriveUpload
+                ? await ctx.connection.browserCopy(video, quality, signal) : null;
+              let result = planned?.existing || null;
+              if (!result) {
+                source ??= await (loadingSource ??= openSource(video, ctx.connection, step, signal));
+                if (!compressionSize(source.width, source.height, quality)) {
+                  throw new Error(`Could not determine output dimensions for ${quality} from the Original.`);
+                }
+                const base = (video.filename || 'video').replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9_.()-]+/g, '-').slice(0, 60) || 'video';
+                const filename = `${base}-${video.providerId.slice(0, 10)}-${quality}.mp4`;
+                const encoded = await encode(source, quality, filename, step, signal);
+                try {
+                  if (legacyDriveUpload) {
+                    result = await ctx.connection.uploadBrowserCopy(video, planned, encoded.file,
+                      (bytes, total) => step(`Uploading ${quality} to Drive…`, bytes / total), signal);
+                  } else {
+                    const signed = await ctx.admin.presignR2Upload(video, quality, filename, encoded.file.size, signal);
+                    step(`Uploading ${quality} to Cloudflare R2…`, 0);
+                    const response = await fetch(signed.uploadUrl, {
+                      method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: encoded.file, signal,
+                    });
+                    if (!response.ok) throw new Error(`R2 rejected the ${quality} upload (${response.status}).`);
+                    result = { r2Key: signed.key, filename, size: encoded.file.size };
+                    step(`Uploaded ${quality} to Cloudflare R2.`, 1);
+                  }
+                } finally { await encoded.remove?.(); }
               }
-              const base = (video.filename || 'video').replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9_.()-]+/g, '-').slice(0, 60) || 'video';
-              const filename = `${base}-${video.providerId.slice(0, 10)}-${quality}.mp4`;
-              const encoded = await encode(source, quality, filename, step, signal);
-              let result;
-              try {
-                const signed = await ctx.admin.presignR2Upload(video, quality, filename, encoded.file.size, signal);
-                step(`Uploading ${quality} to Cloudflare R2…`, 0);
-                const response = await fetch(signed.uploadUrl, {
-                  method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: encoded.file, signal,
-                });
-                if (!response.ok) throw new Error(`R2 rejected the ${quality} upload (${response.status}).`);
-                result = { r2Key: signed.key, filename, size: encoded.file.size };
-                step(`Uploaded ${quality} to Cloudflare R2.`, 1);
-              } finally { await encoded.remove?.(); }
               signal.throwIfAborted();
               const next = addRendition(await readManifest(), video, result, quality);
               if (next) await ctx.publishOptimizedManifest(next);
