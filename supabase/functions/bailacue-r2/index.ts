@@ -94,8 +94,8 @@ const response = (body: unknown, status: number, cors: Record<string, string>) =
   new Response(JSON.stringify(body), { status, headers: { ...jsonHeaders, ...cors } });
 Deno.serve(async request => {
   const origin = request.headers.get("Origin") || "";
-  if (!allowedOrigin(origin)) return new Response("Origin not allowed.", { status: 403 });
-  const cors = corsHeaders(origin);
+  if (origin && !allowedOrigin(origin)) return new Response("Origin not allowed.", { status: 403 });
+  const cors = origin ? corsHeaders(origin) : {};
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   const url = new URL(request.url);
   const action = url.pathname.endsWith("/upload") ? "upload" : url.pathname.endsWith("/media") ? "media" : "";
