@@ -111,6 +111,20 @@ export class BailaCueAdmin {
     });
   }
 
+  async presignR2Upload(video, quality, filename, size, signal) {
+    if (!this.isAdmin || !this.session?.access_token) throw new Error('Sign in as the BailaCue administrator first.');
+    const response = await fetch('/api/r2-upload', {
+      method: 'POST', cache: 'no-store', signal,
+      headers: { Authorization: `Bearer ${this.session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ videoId: video.id, quality, filename, size }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || typeof data.uploadUrl !== 'string' || typeof data.key !== 'string') {
+      throw new Error(String(data.error || 'R2 could not prepare the upload.'));
+    }
+    return data;
+  }
+
   /** Public, bounded metadata edits. No account or session is needed. */
   async patchMetadata(videoId, patch) {
     return this.call('/rest/v1/rpc/bailacue_patch_web_metadata', {
