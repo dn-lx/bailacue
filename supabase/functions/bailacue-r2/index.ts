@@ -55,15 +55,16 @@ async function presign(method: string, key: string, config: { account: string; b
   return `https://${host}${path}?${query}&X-Amz-Signature=${signature}`;
 }
 function r2Config() {
-  const account = Deno.env.get("BAILACUE_R2_ACCOUNT_ID") || "";
-  const bucket = Deno.env.get("BAILACUE_R2_BUCKET") || "";
-  const accessKey = Deno.env.get("BAILACUE_R2_ACCESS_KEY_ID") || "";
-  const secretKey = Deno.env.get("BAILACUE_R2_SECRET_ACCESS_KEY") || "";
+  const account = Deno.env.get("R2_ACCOUNT_ID") || "";
+  const bucket = Deno.env.get("R2_BUCKET") || "";
+  const accessKey = Deno.env.get("R2_ACCESS_KEY_ID") || "";
+  const secretKey = Deno.env.get("R2_SECRET_ACCESS_KEY") || "";
   if (!/^[0-9a-f]{32}$/i.test(account) || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket) || !accessKey || !secretKey) return null;
   return { account, bucket, accessKey, secretKey };
 }
 const apiUrl = Deno.env.get("SUPABASE_URL") || "";
-const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
+const anonKey = publishableKeys.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const noCache = { cache: "no-store" as RequestCache };
 async function fetchRows(path: string, bearer = "") {
   const response = await fetch(apiUrl + path, { headers: {
