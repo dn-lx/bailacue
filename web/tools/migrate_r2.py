@@ -13,7 +13,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from convert_drive_library import DERIVED, ROOT, authenticate, download, list_children
+from convert_drive_library import DERIVED, ROOT, authenticate, download, list_children, originals
 from convert_library_multi import LEGACY_PRESET, PRESET, QUALITY
 
 ACCOUNT = "7d7dc8bd5da2737d187763562266ae37"
@@ -37,6 +37,7 @@ def r2_client(bucket):
 
 
 def selected_copies(service):
+    originals_by_id = originals(service)
     sources = {}
     for dance, folder in DERIVED.items():
         for item in list_children(service, folder):
@@ -50,6 +51,7 @@ def selected_copies(service):
             except (TypeError, ValueError):
                 continue
             if (preset not in (PRESET, LEGACY_PRESET) or quality not in QUALITY or
+                source not in originals_by_id or originals_by_id[source][0] != dance or
                 not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", source) or
                 not re.fullmatch(r"[A-Za-z0-9_.()-]{1,190}\.mp4", name) or
                 size < 1024 or item.get("mimeType") != "video/mp4"):
