@@ -112,8 +112,8 @@ async function encode(source, quality, filename, report, signal) {
 function addRendition(manifest, video, copy, quality) {
   const entries = (manifest?.entries || []).map(entry => ({ sourceId: entry.sourceId, dance: entry.dance, renditions: renditions(entry) }));
   const existing = entries.find(entry => entry.sourceId === video.id);
-  if (existing?.renditions.some(item => item.quality === quality && item.folderId === copy.folderId)) return null;
-  const rendition = { quality, driveId: copy.providerId, folderId: copy.folderId, filename: copy.filename, size: copy.size };
+  if (existing?.renditions.some(item => item.quality === quality && item.r2Key === copy.r2Key)) return null;
+  const rendition = { quality, r2Key: copy.r2Key, filename: copy.filename, size: copy.size };
   if (existing) existing.renditions = [...existing.renditions.filter(item => item.quality !== quality), rendition];
   else entries.push({ sourceId: video.id, dance: video.dance, renditions: [rendition] });
   const next = parseOptimizedManifest({ version: 2, rootFolderId: OPTIMIZED_ROOT, preset: OPTIMIZED_PRESET, entries });
@@ -171,7 +171,7 @@ export function renderBrowserCompressor(panel, ctx) {
   let scanVersion = 0;
   async function scan() {
     const version = ++scanVersion;
-    pending.textContent = ctx.connection.connected ? 'Checking both Drive collections…' : 'Connect Google Drive above to check conversions.';
+    pending.textContent = ctx.connection.connected ? 'Checking Drive originals and the R2 manifest…' : 'Connect Google Drive above to check conversions.';
     missingList.replaceChildren();
     try {
       const [salsa, bachata] = await Promise.all(['Salsa', 'Bachata'].map(collection =>
@@ -190,7 +190,7 @@ export function renderBrowserCompressor(panel, ctx) {
       const convertibleCount = incomplete.filter(item => item.convertible.length).length;
       pending.textContent = incomplete.length
         ? `${incomplete.length} videos are missing versions; ${convertibleCount} can be created from their Originals, upscaling when needed.${ctx.connection.connected ? '' : ' Connect Drive to check the live folders and start conversion.'}`
-        : ctx.connection.connected ? 'All videos have all three compressed versions in Drive.' : 'Connect Drive to verify the catalogue against the live folders.';
+        : ctx.connection.connected ? 'All videos have all three compressed versions in R2.' : 'Connect Drive to verify the catalogue against the live folders.';
       const list = panel.ownerDocument.createElement('div');
       list.className = 'compress-missing-list';
       for (const { video, missing, convertible } of incomplete) {
@@ -268,7 +268,7 @@ export function renderBrowserCompressor(panel, ctx) {
         if (raw != null && !parsed) throw new Error('The existing playback manifest could not be read safely.');
         return parsed;
       };
-      report('Checking Drive and existing copies…', 0);
+      report('Checking originals and existing R2 copies…', 0);
       const [originals, manifest] = await Promise.all([
         only || Promise.all([ctx.connection.list('Salsa'), ctx.connection.list('Bachata')]).then(lists => lists.flatMap(list => list.videos)), readManifest(),
       ]);
@@ -294,19 +294,24 @@ export function renderBrowserCompressor(panel, ctx) {
           for (const quality of missing) {
             signal.throwIfAborted();
             try {
-              const copy = await ctx.connection.browserCopy(video, quality, signal);
-              let result = copy.existing;
-              if (!result) {
-                source ??= await (loadingSource ??= openSource(video, ctx.connection, step, signal));
-                if (!compressionSize(source.width, source.height, quality)) {
-                  throw new Error(`Could not determine output dimensions for ${quality} from the Original.`);
-                }
-                const encoded = await encode(source, quality, copy.name, step, signal);
-                try {
-                  result = await ctx.connection.uploadBrowserCopy(video, copy, encoded.file,
-                    (bytes, total) => step(`Uploading ${quality} to Drive…`, bytes / total), signal);
-                } finally { await encoded.remove?.(); }
+              source ??= await (loadingSource ??= openSource(video, ctx.connection, step, signal));
+              if (!compressionSize(source.width, source.height, quality)) {
+                throw new Error(`Could not determine output dimensions for ${quality} from the Original.`);
               }
+              const base = (video.filename || 'video').replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9_.()-]+/g, '-').slice(0, 60) || 'video';
+              const filename = `${base}-${video.providerId.slice(0, 10)}-${quality}.mp4`;
+              const encoded = await encode(source, quality, filename, step, signal);
+              let result;
+              try {
+                const signed = await ctx.admin.presignR2Upload(video, quality, filename, encoded.file.size, signal);
+                step(`Uploading ${quality} to Cloudflare R2…`, 0);
+                const response = await fetch(signed.uploadUrl, {
+                  method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: encoded.file, signal,
+                });
+                if (!response.ok) throw new Error(`R2 rejected the ${quality} upload (${response.status}).`);
+                result = { r2Key: signed.key, filename, size: encoded.file.size };
+                step(`Uploaded ${quality} to Cloudflare R2.`, 1);
+              } finally { await encoded.remove?.(); }
               signal.throwIfAborted();
               const next = addRendition(await readManifest(), video, result, quality);
               if (next) await ctx.publishOptimizedManifest(next);
