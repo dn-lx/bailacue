@@ -82,6 +82,16 @@ test('modern manifest recognizes all three qualities and selects 720p by default
   assert.equal(chooseRendition(entry, '1080p').quality, '1080p');
   assert.equal(asOptimizedFile(entry, chooseRendition(entry, '360p')).providerId, 'derivedDriveLow123');
 });
+test('migrated renditions retain verified R2 and Drive identities and reject mismatched R2 paths', () => {
+  const updated = structuredClone(modern);
+  const item = updated.entries[0].renditions[1];
+  item.r2Key = `v1/salsa/${source.providerId}/720p/${item.filename}`;
+  const parsed = chooseRendition(parseOptimizedManifest(updated).entries[0]);
+  assert.equal(parsed.r2Key, item.r2Key);
+  assert.equal(parsed.driveId, item.driveId);
+  item.r2Key = `v1/bachata/${source.providerId}/720p/${item.filename}`;
+  assert.equal(parseOptimizedManifest(updated), null);
+});
 test('modern manifest rejects repeated qualities and source mapping to another folder', () => {
   const duplicate = structuredClone(modern);
   duplicate.entries[0].renditions.push({ ...duplicate.entries[0].renditions[0], driveId: 'duplicatedMedia0001' });

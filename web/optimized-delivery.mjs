@@ -35,10 +35,13 @@ export function parseOptimizedManifest(input) {
     if (!Array.isArray(variants) || variants.length < 1 || variants.length > 3) return null;
     const seenQualities = new Set();
     for (const variant of variants) {
+      const hasR2 = typeof variant?.r2Key === 'string';
+      const validR2 = hasR2 && new RegExp('^v1/' + raw.dance.toLowerCase() + '/' + raw.sourceId.slice(6) + '/' + variant.quality + '/[A-Za-z0-9_.()-]{1,190}\\.mp4$', 'i').test(variant.r2Key) && variant.r2Key.endsWith('/' + variant.filename);
       if (!variant || typeof variant !== 'object' || Array.isArray(variant) ||
           !QUALITIES.includes(variant.quality) ||
-          !(FILE_ID.test(variant.driveId || '') || (typeof variant.r2Key === 'string' &&
-            new RegExp('^v1/' + raw.dance.toLowerCase() + '/' + raw.sourceId.slice(6) + '/' + variant.quality + '/[A-Za-z0-9_.()-]{1,190}\\.mp4$', 'i').test(variant.r2Key))) ||
+          !(FILE_ID.test(variant.driveId || '') || validR2) ||
+          (variant.driveId != null && !FILE_ID.test(variant.driveId)) ||
+          (variant.r2Key != null && !validR2) ||
           (variant.driveId && !isOptimizedFolder(raw.dance, variant.folderId)) ||
           !Number.isSafeInteger(variant.size) || variant.size < 1024 ||
           typeof variant.filename !== 'string' || !NAME.test(variant.filename) ||
@@ -50,7 +53,8 @@ export function parseOptimizedManifest(input) {
     else entries.push({
       sourceId: raw.sourceId, dance: raw.dance,
       renditions: variants.map(v => ({
-        quality: v.quality, ...(v.driveId ? { driveId: v.driveId, folderId: v.folderId } : { r2Key: v.r2Key }),
+        quality: v.quality, ...(v.driveId ? { driveId: v.driveId, folderId: v.folderId } : {}),
+        ...(v.r2Key ? { r2Key: v.r2Key } : {}),
         filename: v.filename, size: v.size,
       })),
     });

@@ -9,6 +9,20 @@ const browserLibrary = './vendor/mediabunny.min.mjs';
 /** @type {Promise<typeof import('mediabunny')>} */
 let library;
 
+export async function uploadR2Copy(signed, file, quality, signal, request = fetch) {
+  if (typeof signed.headUrl !== 'string') throw new Error('R2 did not provide an upload verification URL.');
+  const response = await request(signed.uploadUrl, {
+    method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: file, signal,
+  });
+  if (!response.ok) throw new Error(`R2 rejected the ${quality} upload (${response.status}).`);
+  const verified = await request(signed.headUrl, { method: 'HEAD', signal, cache: 'no-store' });
+  const length = verified.headers.get('content-length');
+  if (!verified.ok || length === null || Number(length) !== file.size) {
+    throw new Error(`R2 could not verify the uploaded ${quality} copy.`);
+  }
+  return { r2Key: signed.key, filename: file.name, size: file.size };
+}
+
 export function compressionSize(width, height, quality = '360p') {
   const profile = PROFILES[quality];
   if (!Object.hasOwn(PROFILES, quality) || !Number.isFinite(width) || !Number.isFinite(height) ||
@@ -360,11 +374,7 @@ export function renderBrowserCompressor(panel, ctx) {
                   } else {
                     const signed = await ctx.admin.presignR2Upload(video, quality, filename, encoded.file.size, signal);
                     step(`Uploading ${quality} to Cloudflare R2…`, 0);
-                    const response = await fetch(signed.uploadUrl, {
-                      method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: encoded.file, signal,
-                    });
-                    if (!response.ok) throw new Error(`R2 rejected the ${quality} upload (${response.status}).`);
-                    result = { r2Key: signed.key, filename, size: encoded.file.size };
+                    result = await uploadR2Copy(signed, encoded.file, quality, signal);
                     step(`Uploaded ${quality} to Cloudflare R2.`, 1);
                   }
                 } finally { await encoded.remove?.(); }

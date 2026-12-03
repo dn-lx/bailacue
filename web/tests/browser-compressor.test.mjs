@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { compressionSize, pendingCopies, renderBrowserCompressor } from '../browser-compressor.mjs';
+import { compressionSize, pendingCopies, renderBrowserCompressor, uploadR2Copy } from '../browser-compressor.mjs';
 import { DriveConnection } from '../drive.mjs';
 import { COMPRESSED_FOLDERS, QUALITIES } from '../optimized-delivery.mjs';
 
@@ -10,6 +10,21 @@ const original = {
   filename: '0072.mp4', dance: 'Salsa', folderId: '1lVR5Pc-6SupJOfLIhcRE-oo69FUDM5Sm',
   width: 1920, height: 1080, size: 180 * 1024 ** 2, duration: 690,
 };
+
+test('R2 copies are published only after a successful size-verified upload', async () => {
+  const signed = { uploadUrl: 'https://r2.test/upload', headUrl: 'https://r2.test/head', key: 'v1/test' };
+  const file = new File(['video data'], 'test.mp4', { type: 'video/mp4' });
+  const requests = [];
+  const fetcher = async (url, options) => {
+    requests.push([url, options.method]);
+    return new Response(null, { status: 200, headers: { 'content-length': String(file.size) } });
+  };
+  assert.deepEqual(await uploadR2Copy(signed, file, '720p', undefined, fetcher),
+    { r2Key: signed.key, filename: file.name, size: file.size });
+  assert.deepEqual(requests, [[signed.uploadUrl, 'PUT'], [signed.headUrl, 'HEAD']]);
+  await assert.rejects(uploadR2Copy(signed, file, '720p', undefined, async (_url, options) =>
+    new Response(null, { status: 200, headers: { 'content-length': options.method === 'HEAD' ? '1' : String(file.size) } })), /could not verify/);
+});
 
 test('resolution profiles preserve aspect ratio and upscale Originals to requested qualities', () => {
   assert.deepEqual(compressionSize(1080, 1920, '1080p'), { width: 1080, height: 1920 });

@@ -1,3 +1,5 @@
+import { AwsClient } from "npm:aws4fetch@1.0.20";
+
 const jsonHeaders = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const qualities = new Set(["360p", "720p", "1080p"]);
 const corsHeaders = (origin: string) => ({
@@ -19,46 +21,31 @@ const allowedOrigin = (value: string) => {
 };
 const encode = (value: string) => encodeURIComponent(value).replace(/[!'()*]/g, c =>
   "%" + c.charCodeAt(0).toString(16).toUpperCase());
-const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
-const encoder = new TextEncoder();
-const digest = async (value: string) => hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
-async function hmac(key: Uint8Array, value: string) {
-  const imported = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return new Uint8Array(await crypto.subtle.sign("HMAC", imported, encoder.encode(value)));
-}
 async function presign(method: string, key: string, config: { account: string; bucket: string; accessKey: string; secretKey: string }, expires: number, contentType = "") {
   const host = `${config.account}.r2.cloudflarestorage.com`;
   const path = "/" + encode(config.bucket) + "/" + key.split("/").map(encode).join("/");
-  const amzDate = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-  const scope = `${amzDate.slice(0, 8)}/auto/s3/aws4_request`;
-  const query = [
-    ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
-    ["X-Amz-Credential", `${config.accessKey}/${scope}`],
-    ["X-Amz-Date", amzDate],
-    ["X-Amz-Expires", String(expires)],
-    ["X-Amz-SignedHeaders", contentType ? "content-type;host" : "host"],
-  ].map(([n, v]) => [encode(n), encode(v)]).sort(([a, av], [b, bv]) =>
-    a < b ? -1 : a > b ? 1 : av < bv ? -1 : av > bv ? 1 : 0)
-    .map(([n, v]) => `${n}=${v}`).join("&");
-  const signedHeaders = contentType ? "content-type;host" : "host";
-  const headers = contentType ? `content-type:${contentType.trim()}\nhost:${host}\n` : `host:${host}\n`;
-  const canonical = [method, path, query, headers, signedHeaders, "UNSIGNED-PAYLOAD"].join("\n");
-  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, await digest(canonical)].join("\n");
-  let signingKey = await hmac(encoder.encode("AWS4" + config.secretKey), amzDate.slice(0, 8));
-  signingKey = await hmac(signingKey, "auto");
-  signingKey = await hmac(signingKey, "s3");
-  signingKey = await hmac(signingKey, "aws4_request");
-  const signature = hex(await crypto.subtle.sign(
-    "HMAC", await crypto.subtle.importKey("raw", signingKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]),
-    encoder.encode(stringToSign),
-  ));
-  return `https://${host}${path}?${query}&X-Amz-Signature=${signature}`;
+  const url = new URL(`https://${host}${path}`);
+  url.searchParams.set("X-Amz-Expires", String(expires));
+  const request = new Request(url, {
+    method,
+    ...(contentType ? { headers: { "Content-Type": contentType } } : {}),
+  });
+  const signer = new AwsClient({
+    accessKeyId: config.accessKey,
+    secretAccessKey: config.secretKey,
+    service: "s3",
+    region: "auto",
+  });
+  const signed = await signer.sign(request, {
+    aws: { signQuery: true, allHeaders: Boolean(contentType) },
+  });
+  return signed.url.toString();
 }
 function r2Config() {
-  const account = Deno.env.get("R2_ACCOUNT_ID") || "";
-  const bucket = Deno.env.get("R2_BUCKET") || "";
-  const accessKey = Deno.env.get("R2_ACCESS_KEY_ID") || "";
-  const secretKey = Deno.env.get("R2_SECRET_ACCESS_KEY") || "";
+  const account = Deno.env.get("BAILACUE_R2_ACCOUNT_ID") || "";
+  const bucket = Deno.env.get("BAILACUE_R2_BUCKET") || "";
+  const accessKey = Deno.env.get("BAILACUE_R2_ACCESS_KEY_ID") || "";
+  const secretKey = Deno.env.get("BAILACUE_R2_SECRET_ACCESS_KEY") || "";
   if (!/^[0-9a-f]{32}$/i.test(account) || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket) || !accessKey || !secretKey) return null;
   return { account, bucket, accessKey, secretKey };
 }
