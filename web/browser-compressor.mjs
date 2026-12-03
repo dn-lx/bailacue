@@ -145,6 +145,8 @@ export function renderBrowserCompressor(panel, ctx) {
       <div class="compress-settings">
         <div class="compress-actions">
           <button class="button primary" type="button" id="browser-compress-start">Start compression</button>
+          <button class="button subtle" type="button" id="browser-r2-import">Import R2 migration manifest</button>
+          <input type="file" id="browser-r2-manifest" accept="application/json,.json" hidden>
           <button class="button subtle" type="button" id="browser-compress-stop" hidden>Stop batch</button>
         </div>
       </div>
@@ -164,6 +166,44 @@ export function renderBrowserCompressor(panel, ctx) {
     </footer>`;
   const start = panel.querySelector('button#browser-compress-start');
   const stop = panel.querySelector('button#browser-compress-stop');
+  const importButton = panel.querySelector('#browser-r2-import');
+  const importFile = panel.querySelector('#browser-r2-manifest');
+  importButton.onclick = () => importFile.click();
+  importFile.onchange = async () => {
+    const file = importFile.files?.[0];
+    importFile.value = '';
+    if (!file || controller || !ctx.admin.isAdmin) return;
+    try {
+      const incoming = parseOptimizedManifest(JSON.parse(await file.text()));
+      if (!incoming || !incoming.entries.some(entry => renditions(entry).some(copy => copy.r2Key))) {
+        throw new Error('Choose a valid R2 migration manifest.');
+      }
+      const rows = await ctx.admin.readContent('optimized:manifest');
+      const current = rows.find(row => row.key === 'optimized:manifest')?.payload;
+      const parsed = current == null ? null : parseOptimizedManifest(current);
+      if (current != null && !parsed) throw new Error('The published playback manifest could not be read safely.');
+      const merged = new Map((parsed?.entries || []).map(entry => [entry.sourceId, {
+        sourceId: entry.sourceId, dance: entry.dance, renditions: renditions(entry),
+      }]));
+      for (const entry of incoming.entries) {
+        const previous = merged.get(entry.sourceId) || { sourceId: entry.sourceId, dance: entry.dance, renditions: [] };
+        for (const copy of renditions(entry)) previous.renditions = [
+          ...previous.renditions.filter(old => old.quality !== copy.quality), copy,
+        ];
+        merged.set(entry.sourceId, previous);
+      }
+      const combined = parseOptimizedManifest({
+        version: 2, rootFolderId: OPTIMIZED_ROOT, preset: OPTIMIZED_PRESET,
+        entries: [...merged.values()],
+      });
+      if (!combined) throw new Error('The combined playback manifest failed validation.');
+      await ctx.publishOptimizedManifest(combined);
+      status.textContent = 'R2 migration manifest published. The playback list is refreshing.';
+      void scan();
+    } catch (error) {
+      status.textContent = error.message || 'Could not import the R2 migration manifest.';
+    }
+  };
   const status = panel.querySelector('[role="status"]');
   const progress = panel.querySelector('progress');
   const missingList = panel.querySelector('#browser-compress-missing');
@@ -227,6 +267,7 @@ export function renderBrowserCompressor(panel, ctx) {
   void scan();
   function setRunning(running) {
     start.disabled = running || !ctx.connection.connected;
+    importButton.disabled = running || !ctx.admin.isAdmin;
     stop.hidden = !running;
     progress.hidden = !running;
     missingList.querySelectorAll('.compress-create-button').forEach(button => {
