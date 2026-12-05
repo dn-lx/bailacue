@@ -87,7 +87,7 @@ const studioPlayer = new StudioPlayer({
   },
   toast,
 });
-function requireAdmin() { if (admin.isAdmin) return true; toast('Only the administrator can edit BailaCue. Sign in to continue.'); return false; }
+function requireAdmin() { if (admin.isAdmin) return true; toast(admin.isSignedIn ? 'Only the administrator can edit BailaCue.' : 'Only the administrator can edit BailaCue. Sign in to continue.'); return false; }
 function publishKey(key, payload) {
   if (!admin.isAdmin) return Promise.resolve();
   const prior = publishChains.get(key) || Promise.resolve();
@@ -137,8 +137,8 @@ function setMetadataStatus(id, status = metadataStatus.get(id) || 'saved') {
 }
 function applyAccess() {
   document.body.classList.toggle('is-admin', admin.isAdmin);
-  $('#admin-login').hidden = admin.isAdmin;
-  $('#admin-logout').hidden = !admin.isAdmin;
+  $('#admin-login').hidden = admin.isSignedIn;
+  $('#admin-logout').hidden = !admin.isSignedIn;
 }
 function studioContext() { return { state: () => state, save: () => { const saved = save(); if (saved && admin.isAdmin) { publishLabels(); publishDrive(); } return saved; }, saveLabels: async () => { if (!save()) return false; if (!admin.isAdmin) throw new Error('Sign in as the administrator to publish labels.'); await publishLabels(); return true; }, patchMeta, toast, videos, connection, admin, optimizedFor: video => optimizedMap.get(video.id), ensureDriveOriginal: async video => {
   if (catalogue.some(item => item.id === video.id)) return;
@@ -526,14 +526,14 @@ $('#admin-form').addEventListener('submit', async event => {
   const button = $('#admin-form button[type="submit"]'); button.disabled = true;
   $('#admin-error').textContent = '';
   try {
-    await admin.signIn($('#admin-email').value.trim(), $('#admin-password').value);
+    const isOwner = await admin.signIn($('#admin-email').value.trim(), $('#admin-password').value);
     $('#admin-password').value = '';
     $('#admin-dialog').close(); applyAccess(); route();
     if (selected && $('#player').open) {
       updatePlayer(); mountVideoDetails();
       $('#personal-title').focus();
     }
-    toast('Signed in. You can now edit video metadata.');
+    toast(isOwner ? 'Signed in. You can now edit video metadata.' : 'Signed in.');
   } catch (error) { $('#admin-error').textContent = error.message; }
   finally { button.disabled = false; }
 });

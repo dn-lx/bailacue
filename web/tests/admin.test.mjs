@@ -63,7 +63,7 @@ test('verified owner session persists across page loads and controls writes', as
   }
 });
 
-test('a signed-in account not in the owner allowlist is rejected', async () => {
+test('a non-admin account signs in, persists and cannot write', async () => {
   const originalFetch = globalThis.fetch, originalStorage = globalThis.localStorage;
   const entries = new Map();
   globalThis.localStorage = { getItem: k => entries.get(k) ?? null, setItem: (k,v) => entries.set(k,v), removeItem: k => entries.delete(k) };
@@ -76,8 +76,19 @@ test('a signed-in account not in the owner allowlist is rejected', async () => {
   try {
     const admin = new BailaCueAdmin();
     admin.configure({ supabaseUrl: URL, supabasePublishableKey: KEY });
-    await assert.rejects(() => admin.signIn('another@example.test', 'fake-password'), /not authorized/);
+    assert.equal(await admin.signIn('another@example.test', 'fake-password'), false);
     assert.equal(admin.isAdmin, false);
+    assert.equal(admin.isSignedIn, true);
+    assert.equal(entries.size, 1);
+    await assert.rejects(() => admin.put('labels', {}), /Only the BailaCue administrator/);
+    await assert.rejects(() => admin.remove('labels'), /Only the BailaCue administrator/);
+    const resumed = new BailaCueAdmin();
+    resumed.configure({ supabaseUrl: URL, supabasePublishableKey: KEY });
+    assert.equal(await resumed.restore(), false);
+    assert.equal(resumed.isSignedIn, true);
+    assert.equal(resumed.isAdmin, false);
+    await resumed.signOut();
+    assert.equal(resumed.isSignedIn, false);
     assert.equal(entries.size, 0);
   } finally {
     globalThis.fetch = originalFetch;

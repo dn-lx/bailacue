@@ -15,6 +15,8 @@ export class BailaCueAdmin {
 
   get ready() { return !!(this.url && this.key); }
 
+  get isSignedIn() { return !!this.session; }
+
   /** @param {string} path @param {{method?:string,payload?:any,auth?:boolean,retry?:boolean,headers?:Record<string,string>}} [options] */
   async call(path, { method = 'GET', payload, auth = false, retry = true, headers = {} } = {}) {
     if (!this.ready) throw new Error('BailaCue admin authentication has not been configured.');
@@ -51,13 +53,13 @@ export class BailaCueAdmin {
   }
 
   async refresh() {
-    if (!this.session?.refresh_token) throw new Error('Please sign in as the BailaCue administrator.');
+    if (!this.session?.refresh_token) throw new Error('Please sign in again.');
     const response = await this.call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', payload: { refresh_token: this.session.refresh_token } });
     this.store(response);
   }
 
   async ensureSession() {
-    if (!this.session) throw new Error('Administrator sign-in is required.');
+    if (!this.session) throw new Error('Sign-in is required.');
     if (this.session.expires_at <= Math.floor(Date.now() / 1000) + 60) await this.refresh();
   }
 
@@ -74,7 +76,7 @@ export class BailaCueAdmin {
       const value = localStorage.getItem(SESSION_KEY);
       if (!value) return false;
       this.session = JSON.parse(value);
-      if (!await this.checkAdmin()) this.clear();
+      await this.checkAdmin();
     } catch { this.clear(); }
     return this.isAdmin;
   }
@@ -82,10 +84,8 @@ export class BailaCueAdmin {
   async signIn(email, password) {
     const session = await this.call('/auth/v1/token?grant_type=password', { method: 'POST', payload: { email, password } });
     this.store(session);
-    try {
-      if (!await this.checkAdmin()) throw new Error('This account is not authorized to edit BailaCue.');
-    } catch (error) { this.clear(); throw error; }
-    return true;
+    try { await this.checkAdmin(); } catch (error) { this.clear(); throw error; }
+    return this.isAdmin;
   }
 
   clear() { this.session = null; this.isAdmin = false; localStorage.removeItem(SESSION_KEY); }
@@ -112,7 +112,7 @@ export class BailaCueAdmin {
   }
 
   async presignR2Upload(video, quality, filename, size, signal) {
-    if (!this.isAdmin || !this.session?.access_token) throw new Error('Sign in as the BailaCue administrator first.');
+    if (!this.isAdmin || !this.session?.access_token) throw new Error('Only the BailaCue administrator can upload videos.');
     await this.ensureSession();
     const response = await fetch(`${this.url}/functions/v1/bailacue-r2/upload`, {
       method: 'POST', cache: 'no-store', signal,

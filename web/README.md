@@ -27,9 +27,10 @@ For uploaded Drive files, **Uploaded to Drive** uses Drive's `createdTime` value
 The header shows **Sign in** instead of administrator terminology, with password visibility and remembered owner access. Mobile viewers have a dedicated Settings shortcut, large touch targets, and accessible video result counts. See [UI-UX-AUDIT.md](UI-UX-AUDIT.md) for the latest refinements.
 
 ## Administration and authentication
-The owner signs in using the already-existing Supabase Auth email/password
-credentials. The client uses only the public publishable key. Tokens are restored
-from browser storage and refreshed as needed, until the owner signs out.
+Any existing Supabase Auth account can sign in with email/password and stays
+signed in across reloads. Only accounts listed in `bailacue_web_admins` (the owner)
+get editing tools. The client uses only the public publishable key. Tokens are
+restored from browser storage and refreshed as needed, until the user signs out.
 No signup flow is exposed.
 
 The isolated tables `public.bailacue_web_admins` (one seeded owner) and

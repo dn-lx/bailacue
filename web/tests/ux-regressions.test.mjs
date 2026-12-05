@@ -12,6 +12,8 @@ const studioUi = readFileSync(new URL('../studio-ui.mjs', import.meta.url), 'utf
 test('public authentication uses Sign in without exposing administrator controls', () => {
   assert.match(html, /id="admin-login"[^>]*>Sign in<\/button>/);
   assert.doesNotMatch(html, /Admin sign in/i);
+  assert.match(html, /id="admin-logout"/);
+  assert.doesNotMatch(html, /id="admin-logout"[^>]*data-admin-only/);
   assert.match(html, /id="admin-dialog"[^>]*aria-describedby="admin-access-note"/);
   assert.match(html, /id="admin-title">Sign in to BailaCue/);
   assert.match(html, /id="toggle-password"[^>]*aria-controls="admin-password"[^>]*aria-pressed="false"/);
