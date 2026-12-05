@@ -28,12 +28,13 @@ The header shows **Sign in** instead of administrator terminology, with password
 
 ## Administration and authentication
 Any existing Supabase Auth account can sign in with email/password and stays
-signed in across reloads. Only accounts listed in `bailacue_web_admins` (the owner)
-get editing tools. The client uses only the public publishable key. Tokens are
+signed in across reloads. Accounts listed in `bailacue_web_admins` get editing tools;
+for now a database trigger adds every new account to that list, so public sign-up
+must stay disabled in Supabase Auth. The client uses only the public publishable key. Tokens are
 restored from browser storage and refreshed as needed, until the user signs out.
 No signup flow is exposed.
 
-The isolated tables `public.bailacue_web_admins` (one seeded owner) and
+The isolated tables `public.bailacue_web_admins` (every account) and
 `public.bailacue_web_content` were created in the connected Me+ Supabase project.
 They have row-level security: guests and logged users may read published content,
 edit annotations on known videos and add shared labels. The listed admin manages
