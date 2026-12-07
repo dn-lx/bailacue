@@ -11,7 +11,7 @@ button:disabled{cursor:not-allowed}
 .section-heading{flex-wrap:wrap;gap:12px}.section-heading .text-button,.section-note,.date-chip{font-size:13px}.count-chip{font-size:11px}
 .header-actions .button,.header-actions .button span:last-child{font-size:13px}.header-actions .icon-button{width:44px;min-height:44px}
 .sidebar nav a{font-size:14px;min-height:46px}.sidebar .quiet,.sidebar .source-nav button{min-height:44px;font-size:13px}
-.sidebar .sidebar-bottom p,.sidebar .local-indicator{font-size:12px}.sidebar .nav-caption{font-size:10px}
+.sidebar .nav-caption{font-size:10px}
 /* Optional text shares the label line, never a separate grid row. */
 .field{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600;margin-bottom:20px;min-width:0}
 .field-label{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-height:22px;font-size:14px;line-height:1.5}
@@ -2592,3 +2592,8 @@ details > summary:hover::after { color: var(--blue); }
 #label-create-panel[hidden]{display:none!important}
 #label-category-panel:has(#label-create-panel[hidden]){grid-template-columns:minmax(0,1fr)}
 @media(max-width:720px){.label-category-tabs{gap:4px;margin-bottom:16px}.label-category-tabs [role=tab]{flex:1 0 auto;padding-inline:9px;font-size:13px}}
+
+/* Centred sidebar brand: logo, name, tagline stacked. Display is left untouched so the mobile hide still applies. */
+aside.sidebar .brand-text{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;text-align:center;gap:4px}
+aside.sidebar .brand-text>.brand-mark{margin-inline:auto}
+aside.sidebar .brand-text>span{flex:0 0 auto;text-align:center}
