@@ -6,6 +6,10 @@ export class BailaCueAdmin {
   constructor() { this.url = ''; this.key = ''; this.session = null; this.isAdmin = false; }
 
   configure(config = {}) {
+    // Database test branch: our own /neon path stands in for Supabase (see neon-compat.mjs).
+    if (/^https:\/\/[a-z0-9.-]+\.netlify\.app\/neon$/.test(config.supabaseUrl || '') && config.supabasePublishableKey === 'neon') {
+      this.url = config.supabaseUrl; this.key = 'neon'; return true;
+    }
     if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.supabaseUrl || '')) return false;
     if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.supabasePublishableKey || '')) return false;
     this.url = config.supabaseUrl;
@@ -91,7 +95,7 @@ export class BailaCueAdmin {
   clear() { this.session = null; this.isAdmin = false; localStorage.removeItem(SESSION_KEY); }
 
   async signOut() {
-    if (this.session) await this.call('/auth/v1/logout', { method: 'POST', auth: true }).catch(() => {});
+    if (this.session) await this.call('/auth/v1/logout', { method: 'POST', auth: true, payload: { refresh_token: this.session.refresh_token } }).catch(() => {});
     this.clear();
   }
 

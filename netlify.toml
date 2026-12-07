@@ -13,6 +13,10 @@
 [context.branch-deploy]
   command = "npm run lint && npm run typecheck && npm test && npm run build"
 
+[context.db-migration.environment]
+  BAILACUE_SUPABASE_URL = "https://db-migration--bailacue.netlify.app/neon"
+  BAILACUE_SUPABASE_PUBLISHABLE_KEY = "neon"
+
 [context.develop]
   command = "npm run lint && npm run typecheck && npm test && npm run build"
 
