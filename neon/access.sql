@@ -375,6 +375,13 @@ $function$;
 revoke all on function public.bailacue_known_web_video(p_video_id text) from public;
 grant execute on function public.bailacue_known_web_video(p_video_id text) to anonymous, authenticated;
 
+-- Neon gives API roles no USAGE on schema auth and the owner cannot grant it, so a
+-- plpgsql body cannot name auth.uid(). This body is resolved when it is created.
+create or replace function public.bailacue_current_uid() returns uuid
+ language sql stable return auth.uid()::uuid;
+revoke all on function public.bailacue_current_uid() from public;
+grant execute on function public.bailacue_current_uid() to anonymous, authenticated;
+
 CREATE OR REPLACE FUNCTION public.bailacue_guard_public_web_edit()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -384,7 +391,7 @@ declare public_editor boolean := false;
 begin
   if current_user='anonymous' then public_editor := true;
   elsif current_user='authenticated' then
-    public_editor := not exists(select 1 from public.bailacue_web_admins where user_id=(select auth.uid())::uuid);
+    public_editor := not exists(select 1 from public.bailacue_web_admins where user_id=(select public.bailacue_current_uid()));
   end if;
   if not public_editor then return new; end if;
   if tg_op='UPDATE' and new.key is distinct from old.key then raise exception 'Content keys cannot be changed' using errcode='42501'; end if;
