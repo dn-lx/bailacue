@@ -137,7 +137,6 @@ function setMetadataStatus(id, status = metadataStatus.get(id) || 'saved') {
 }
 function applyAccess() {
   document.body.classList.toggle('is-admin', admin.isAdmin);
-  $('#admin-login').hidden = admin.isSignedIn;
   $('#admin-logout').hidden = !admin.isSignedIn;
 }
 function studioContext() { return { state: () => state, save: () => { const saved = save(); if (saved && admin.isAdmin) { publishLabels(); publishDrive(); } return saved; }, saveLabels: async () => { if (!save()) return false; if (!admin.isAdmin) throw new Error('Sign in as the administrator to publish labels.'); await publishLabels(); return true; }, patchMeta, toast, videos, connection, admin, optimizedFor: video => optimizedMap.get(video.id), ensureDriveOriginal: async video => {
@@ -358,7 +357,7 @@ function render() {
   handleImages();
 }
 function navigate(view) { if (uploadRunning()) { if (view !== 'upload') toast('Pause the upload before leaving this page.'); return; } if (location.hash === `#${view}`) { activeView = view; render(); } else location.hash = view; }
-function route() { const next = location.hash.slice(1); if (uploadRunning() && next !== 'upload') { toast('Pause the upload before leaving this page.'); location.hash = 'upload'; return; } activeView = ['library', 'practice', 'settings', 'labels', 'upload'].includes(next) ? next : 'library'; if (next !== activeView) history.replaceState(null, '', '#library'); if (!admin.isAdmin && ['labels','upload'].includes(activeView)) { activeView = 'library'; history.replaceState(null, '', '#library'); toast('Sign in to edit the collection.'); } render(); window.scrollTo({ top: 0 }); }
+function route() { const next = location.hash.slice(1); if (uploadRunning() && next !== 'upload') { toast('Pause the upload before leaving this page.'); location.hash = 'upload'; return; } if (next === 'admin') { history.replaceState(null, '', '#library'); activeView = 'library'; render(); if (!admin.isSignedIn) openAdminSignIn(); return; } activeView = ['library', 'practice', 'settings', 'labels', 'upload'].includes(next) ? next : 'library'; if (next !== activeView) history.replaceState(null, '', '#library'); if (!admin.isAdmin && ['labels','upload'].includes(activeView)) { activeView = 'library'; history.replaceState(null, '', '#library'); toast('Sign in to edit the collection.'); } render(); window.scrollTo({ top: 0 }); }
 function openYoutube() { if (!requireAdmin()) return; $('#youtube-error').textContent = ''; $('#youtube-dialog').showModal(); }
 function updatePlayer() {
   if (!selected) return;
@@ -505,7 +504,6 @@ function openAdminSignIn() {
   $('#admin-dialog').showModal();
   $('#admin-email').focus();
 }
-$('#admin-login').addEventListener('click', openAdminSignIn);
 $('#admin-dialog').addEventListener('close', () => {
   $('#admin-password').value = '';
   $('#admin-password').type = 'password';

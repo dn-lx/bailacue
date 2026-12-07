@@ -4,6 +4,9 @@ BailaCue is a public Salsa and Bachata video website. Viewers do not need accoun
 The browser app is under `web/` and deploys as a Netlify branch build. The Expo
 mobile app is separate and has not been changed in this version.
 
+Administrators sign in at `/admin` and are redirected to the library with the
+sign-in dialog. All other visitors see the public library directly.
+
 ## Experience
 - Public video library, search, artist/style labels and the fixed Salsa/Bachata collections.
 - The video popup fills the browser viewport, prioritizes portrait and landscape playback, and supports touch/keyboard video-height dragging. The video-only fullscreen mode has its own permanently visible BailaCue controls at the bottom (seek, centered playback, volume, speed, mirror and exit). Frames remain uncropped. Chrome's native fullscreen control bar is not used.
@@ -24,7 +27,7 @@ Fullscreen is in the playback control bar beside Mirror. Play stays centered bet
 For uploaded Drive files, **Uploaded to Drive** uses Drive's `createdTime` value, captured automatically when the upload is confirmed. YouTube sources record the date they are added to BailaCue. The **Recorded on** date is separate and optional, not inferred from upload time. This prevents inaccurate recording dates.
 
 ## Public navigation and accessibility
-The header shows **Sign in** instead of administrator terminology, with password visibility and remembered owner access. Mobile viewers have a dedicated Settings shortcut, large touch targets, and accessible video result counts. See [UI-UX-AUDIT.md](UI-UX-AUDIT.md) for the latest refinements.
+The header shows **Sign out** (hidden until signed in), with password visibility and remembered owner access. Mobile viewers have a dedicated Settings shortcut, large touch targets, and accessible video result counts. See [UI-UX-AUDIT.md](UI-UX-AUDIT.md) for the latest refinements.
 
 ## Administration and authentication
 Any existing Supabase Auth account can sign in with email/password and stays

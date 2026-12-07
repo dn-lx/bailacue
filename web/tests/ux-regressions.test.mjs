@@ -8,15 +8,21 @@ const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const playerSource = readFileSync(new URL('../player.mjs', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../interface.css', import.meta.url), 'utf8');
 const studioUi = readFileSync(new URL('../studio-ui.mjs', import.meta.url), 'utf8');
+const netlifyConfig = readFileSync(new URL('../../netlify.toml', import.meta.url), 'utf8');
 
-test('public authentication uses Sign in without exposing administrator controls', () => {
-  assert.match(html, /id="admin-login"[^>]*>Sign in<\/button>/);
-  assert.doesNotMatch(html, /Admin sign in/i);
+test('public header has no sign-in button and /admin redirect exists', () => {
+  assert.doesNotMatch(html, /id="admin-login"/);
   assert.match(html, /id="admin-logout"/);
+  assert.doesNotMatch(html, /Admin sign in/i);
   assert.doesNotMatch(html, /id="admin-logout"[^>]*data-admin-only/);
+  assert.match(html, /id="toggle-password"[^>]*aria-controls="admin-password"[^>]*aria-pressed="false"/);
   assert.match(html, /id="admin-dialog"[^>]*aria-describedby="admin-access-note"/);
   assert.match(html, /id="admin-title">Sign in to BailaCue/);
-  assert.match(html, /id="toggle-password"[^>]*aria-controls="admin-password"[^>]*aria-pressed="false"/);
+  assert.match(netlifyConfig, /from = "\/admin"/);
+  assert.match(netlifyConfig, /to = "\/#admin"/);
+  assert.match(netlifyConfig, /status = 302/);
+  assert.match(app, /history\.replaceState\(null, '', '#library'\)/);
+  assert.match(app, /if \(!admin\.isSignedIn\) openAdminSignIn\(\)/);
   assert.match(app, /password\.type = show \? 'text' : 'password'/);
   assert.match(app, /password\.focus\(\{ preventScroll: true \}\)/);
   assert.match(app, /await admin\.signIn/);
