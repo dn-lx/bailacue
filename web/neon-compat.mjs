@@ -1,7 +1,7 @@
 // Test branch "db-migration": answers the Supabase-shaped calls BailaCue makes, using Neon.
 // Only public addresses here; Neon Row Level Security owns authorization.
 const AUTH = process.env.NEON_AUTH_URL; // Netlify variable, per branch
-const DATA = 'https://ep-purple-credit-bg0xfh06.apirest.c-9.eu-central-1.aws.neon.tech/dance-video-library/rest/v1';
+const DATA = process.env.NEXT_PUBLIC_NEON_DATA_API_URL; // Netlify variable, per branch
 // Video files stay in R2 and are still handed out by this public Supabase function.
 const R2_MEDIA = 'https://wbqnctrvxohxwiaignhg.supabase.co/functions/v1/bailacue-r2/media';
 
