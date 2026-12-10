@@ -1,7 +1,7 @@
-# BailaCue on Neon (branch `db-migration`, test only)
+# BailaCue on Neon (branch `develop`, test only)
 
-Neon project `dance-video-library` (`holy-butterfly-01467299`), branch `db-migration`.
-Test site: https://db-migration--bailacue.netlify.app
+Neon project `dance-video-library` (`holy-butterfly-01467299`), branch `develop`.
+Test site: https://develop--bailacue.netlify.app
 
 ## What moved
 
@@ -12,7 +12,7 @@ Test site: https://db-migration--bailacue.netlify.app
 
 ## Needed once
 
-Create your login in the Neon Console (Auth, branch `db-migration`), then run `link-admin.sql`
+Create your login in the Neon Console (Auth, branch `develop`), then run `link-admin.sql`
 with your email. New logins are not made admin automatically.
 
 ## Not moved

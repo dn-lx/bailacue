@@ -1,4 +1,4 @@
-// Test branch "db-migration": answers the Supabase-shaped calls BailaCue makes, using Neon.
+// Test branch "develop": answers the Supabase-shaped calls BailaCue makes, using Neon.
 // Only public addresses here; Neon Row Level Security owns authorization.
 const AUTH = process.env.NEON_AUTH_URL; // Netlify variable, per branch
 const DATA = process.env.NEXT_PUBLIC_NEON_DATA_API_URL; // Netlify variable, per branch
