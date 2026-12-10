@@ -20,6 +20,10 @@
 [context.develop]
   command = "npm run lint && npm run typecheck && npm test && npm run build"
 
+[context.develop.environment]
+  BAILACUE_SUPABASE_URL = "https://develop--bailacue.netlify.app/neon"
+  BAILACUE_SUPABASE_PUBLISHABLE_KEY = "neon"
+
 [[headers]]
   for = "/*"
   [headers.values]

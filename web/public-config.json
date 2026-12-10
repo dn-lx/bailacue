@@ -1,4 +1,4 @@
 {
-  "supabaseUrl": "https://db-migration--bailacue.netlify.app/neon",
+  "supabaseUrl": "https://develop--bailacue.netlify.app/neon",
   "supabasePublishableKey": "neon"
 }

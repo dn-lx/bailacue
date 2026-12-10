@@ -25,5 +25,8 @@ const { writeFile } = await import('node:fs/promises');
 const configuredId = process.env.BAILACUE_GOOGLE_CLIENT_ID || '';
 const publicDefaults = JSON.parse(await readFile(resolve(root, 'public-config.json'), 'utf8'));
 if (configuredId && !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(configuredId)) throw new Error('BAILACUE_GOOGLE_CLIENT_ID must be a public web client ID.');
-await writeFile(resolve(dist, 'public-config.json'), JSON.stringify({ googleClientId: configuredId, supabaseUrl: process.env.BAILACUE_SUPABASE_URL || publicDefaults.supabaseUrl || '', supabasePublishableKey: process.env.BAILACUE_SUPABASE_PUBLISHABLE_KEY || publicDefaults.supabasePublishableKey || '' }));
+const connection = { supabaseUrl: process.env.BAILACUE_SUPABASE_URL || publicDefaults.supabaseUrl || '', supabasePublishableKey: process.env.BAILACUE_SUPABASE_PUBLISHABLE_KEY || publicDefaults.supabasePublishableKey || '' };
+await writeFile(resolve(dist, 'public-config.json'), JSON.stringify({ googleClientId: configuredId, ...connection }));
+// Netlify functions import the source file and are bundled after this build, so they need this branch's address too.
+if (process.env.NETLIFY === 'true') await writeFile(resolve(root, 'public-config.json'), `${JSON.stringify(connection, null, 2)}\n`);
 console.log(`BailaCue web built: ${counts.Salsa} Salsa + ${counts.Bachata} Bachata videos. No credentials bundled.`);
