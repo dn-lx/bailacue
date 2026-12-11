@@ -1,3 +1,5 @@
+// Chooses the Daily Picks shown on the Today tab, based on stars, labels and
+// how long ago you practised each video. No screen code.
 import { effectiveRating, isUnrated } from "./ratings";
 import { sourceStyle } from "./numbering";
 import { matchesLabels } from "./labels";
@@ -24,6 +26,7 @@ const eligible = (library: Library, video: Video) =>
         video.remote?.sourceIds.includes(id) ||
         video.youtube?.sourceIds.includes(id),
     ));
+// A summary of the pick settings. If it changes, today's picks are chosen again.
 const selectionKey = (library: Library) => {
   const p = library.preferences;
   const sources = dailySlots(library)
@@ -173,6 +176,7 @@ export function refreshDailyPicks(library: Library, now = new Date()): Library {
     ],
   };
 }
+// Keeps today's picks stable: only replaces them when they are no longer valid.
 export function ensureDailyPick(library: Library, now = new Date()): Library {
   if (!library.preferences.picksEnabled) return library;
   const day = localDay(now);

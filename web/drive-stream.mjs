@@ -1,3 +1,6 @@
+// Server code that sends a Google Drive video to the browser in small pieces.
+// Used by netlify/functions/drive-media.mjs. It only serves videos that belong to the library,
+// so nobody can use our server to download other files.
 import { SOURCES } from './core.mjs';
 import { isOptimizedFolder, OPTIMIZED_PRESET, LEGACY_PRESET } from './optimized-delivery.mjs';
 
@@ -7,6 +10,7 @@ const FILE_ID = /^[A-Za-z0-9_-]{10,100}$/;
 const DOWNLOAD = 'https://drive.usercontent.google.com/download';
 const headers = { 'Cache-Control': 'private, no-store', 'Netlify-CDN-Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', 'Accept-Ranges': 'bytes' };
 
+// The browser asks for "bytes 0-999" of a video. This checks the request and limits its size.
 export function byteRange(value, size) {
   if (!Number.isSafeInteger(size) || size <= 0) return null;
   if (!value) return size <= MAX_CHUNK ? { start: 0, end: size - 1, partial: false } : null;

@@ -1,3 +1,5 @@
+// Looks through a connected cloud folder and updates the library to match it.
+// Renaming files happens only when the user explicitly asks for it.
 import { reconcileSource } from "../../core/sources";
 import { planNumbering, stagedUploadNames } from "../../core/numbering";
 import type {
@@ -22,6 +24,7 @@ export type ScanOptions = {
   signal?: AbortSignal;
   onProgress?: (progress: SourceRenameProgress) => void;
 };
+// Never runs two scans of the same folder at once.
 export function scanSource(
   store: ScanStore,
   sourceId: string,

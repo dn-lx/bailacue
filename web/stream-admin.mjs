@@ -1,3 +1,5 @@
+// Mostly a leftover from the retired Cloudflare Stream feature.
+// app.js still imports only cancelStreamUpload from here.
 // Owner-only resumable Cloudflare Stream uploader. The original stays in Drive.
 // Large bytes travel from the owner's browser directly to Cloudflare (never via Netlify).
 const SIZE = 10 * 1024 * 1024;

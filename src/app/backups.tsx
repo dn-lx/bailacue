@@ -1,3 +1,5 @@
+// "Backups" screen: save or restore the library as a file or to your own cloud storage,
+// and go back to an earlier restore point. Video files themselves are not in a backup.
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {

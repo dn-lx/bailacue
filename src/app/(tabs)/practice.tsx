@@ -1,3 +1,5 @@
+// "Practice" tab: builds a queue of videos and runs a timed session with breaks.
+// Queue and timer rules are in core/practiceQueue.ts; the player is components/PracticeVideo.tsx.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Switch, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -82,6 +84,7 @@ export default function Practice() {
     },
     [persist],
   );
+  // Adds the time passed since the last check to the session timer.
   const accrue = useCallback(() => {
     const now = performance.now(),
       delta = now - lastTick.current;
@@ -139,6 +142,7 @@ export default function Practice() {
     if (!run) playing.current = false;
     write({ ...state, running: run }, true);
   }
+  // Receives reports from the player. Reports from a video we already left are ignored.
   function observation(source: PlaybackContext, state: YouTubeObservation) {
     if (!matchesPlayback(live.current, source)) return;
     const wasPlaying = playing.current;

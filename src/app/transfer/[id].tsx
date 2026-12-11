@@ -1,3 +1,5 @@
+// Uploads one phone video to Google Drive or Dropbox and shows progress.
+// The upload job is saved as it goes, so it can continue after an interruption.
 import { reserveUploadNumber, safeVideoName } from "../../core/numbering";
 import { provider } from "../../services/cloud/provider";
 import { scanSource } from "../../services/cloud/scan";
@@ -81,6 +83,7 @@ export default function Transfer() {
       abort.current?.abort();
     };
   }, [id]);
+  // Order matters: upload, confirm, save the online reference, and only then delete the phone copy.
   const start = useCallback(async () => {
     if (!video || busy) return;
     setBusy(true);

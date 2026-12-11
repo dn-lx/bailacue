@@ -1,3 +1,5 @@
+// "Today" tab: weekly practice progress and the Daily Picks.
+// How picks are chosen is in core/recommendations.ts.
 import { ProgressBar } from "../../components/motion";
 import { RatingStars } from "../../components/VideoDetails";
 import { useEffect } from "react";

@@ -1,3 +1,5 @@
+// Reads and writes the library in the phone's SQLite database. The browser version
+// is repository.web.ts. Each video, playlist and session is its own row.
 import { emptyLibrary, uid, type Library } from "../../core/types";
 import { readDeviceLibrary } from "./libraryFormat";
 import type { LocalProfile, LocalRepository, Checkpoint } from "./types";
@@ -33,6 +35,7 @@ export async function createSqliteRepository(
       "PRAGMA user_version=1;",
   );
   const known = new Map<string, number>();
+  // Writes only rows that changed. The revision number stops two writers overwriting each other.
   async function write(
     transaction: SqlConnection,
     id: string,

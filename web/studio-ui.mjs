@@ -1,6 +1,9 @@
+// Screens mostly for the owner: the label picker, the label manager page and the upload page.
+// Used by app.js, which passes in the data and helpers as "ctx".
 import { createPhotosSession, selectedPhotosVideos, endPhotosSession } from './photos-picker.mjs';
 import { renderBrowserCompressor } from './browser-compressor.mjs';
 import { createLabel, isArtistType, normalizeName, nextNumber, numberedName } from './studio-model.mjs';
+// Makes text safe to put inside HTML.
 export function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 const esc = escapeHtml;
 const labelTypeName = type => type === 'Style & timing' || type === 'Style' ? 'Styles' : type === 'Moves' ? 'Moves' : type === 'Technique' ? 'Techniques' : type === 'Teacher' ? 'Artist' : type;
@@ -36,6 +39,7 @@ export function labelPicker(container, { labels, selected = [], title, artists =
   });
   refresh();
 }
+// The Labels page.
 export function renderLabelManager(page, ctx) {
   const categories = [
     { type: 'Style & timing', title: 'Styles', singular: 'style', types: ['Style & timing', 'Style'] },
@@ -185,7 +189,9 @@ export function renderLabelManager(page, ctx) {
 let photosSession;
 let photosImporting = false;
 const uploadSession = { files: [], jobs: new Map(), running: false, controller: null, styleTimingIds: [], moveIds: [], techniqueIds: [], positionIds: [], musicalityIds: [], videoTypeIds: [], artistIds: [], titles: new Map(), level: '', dance: 'Salsa', recordedAt: '', event: '', location: '', notes: '' };
+// app.js uses this to stop you leaving the page in the middle of an upload.
 export function uploadRunning() { return uploadSession.running; }
+// The Upload page: queue files (or Google Photos picks), upload them to Drive, then save their details.
 export function renderUpload(page, ctx) {
   const connection = ctx.connection;
   page.innerHTML = `<div class="page-heading"><div><h1>Add videos</h1></div></div><section class="upload-connect-section" aria-label="Google Drive connection"><section class="connection-card"><span class="eyebrow">GOOGLE DRIVE</span><h2>${connection.connected ? 'Connected' : 'Not connected'}</h2><button class="button ${connection.connected ? 'subtle' : 'primary'}" id="connect-google">${connection.connected ? 'Reconnect Google' : 'Connect Google'}</button><p id="connection-status" role="status" class="helper-text">${connection.connected ? 'Ready to upload. Connection saved securely.' : (connection.connectionError || 'Connect Google Drive to upload.')}</p></section></section><h2 class="upload-section-heading">Upload videos</h2><div class="upload-layout"><section class="upload-main"><label class="drop-zone" id="drop-zone"><span class="upload-mark" aria-hidden="true">↑</span><strong>Choose videos</strong><span>Photos or Files · select multiple</span><input id="upload-files" type="file" accept="video/*,.mkv,.avi,.m4v" multiple></label><div class="upload-actions"><button class="button subtle" type="button" id="google-photos-start">Choose from Google Photos</button></div><p class="helper-text" id="google-photos-status" role="status"></p><div class="upload-list" id="upload-list"></div><section class="editor-panel upload-details" aria-labelledby="upload-details-heading"><h2 id="upload-details-heading">Video details</h2><p class="helper-text">These details apply to every selected video. Add a different title in each video row.</p><div class="form-columns"><label class="field"><span class="field-label">Destination</span><select id="upload-dance"><option>Salsa</option><option>Bachata</option></select></label><label class="field level-field"><span class="field-label">Level</span><select id="upload-level"><option value="">Choose a level</option><option>Basic</option><option>Intermediate</option><option>Advanced</option></select></label></div><div class="form-columns"><div id="upload-styles"></div><div id="upload-moves"></div></div><div class="form-columns"><div id="upload-artists"></div><div id="upload-positions"></div></div><div class="form-columns"><div id="upload-musicality"></div><div id="upload-video-types"></div></div><div class="form-columns"><label class="field"><span class="field-label">Recorded on</span><input type="date" id="upload-recorded"></label><label class="field"><span class="field-label">Event / class</span><input id="upload-event" maxlength="160" placeholder="e.g. Thursday partnerwork"></label></div><div class="form-columns"><label class="field"><span class="field-label">Location</span><input id="upload-location" maxlength="160" placeholder="Studio or city"></label></div><label class="field"><span class="field-label">Practice notes</span><textarea id="upload-notes" rows="3" maxlength="10000" placeholder="What clicked? What will you try next?"></textarea></label></section><p class="form-error" id="upload-error" role="alert"></p><div class="upload-actions"><button class="button primary" id="upload-start">Upload to Drive</button><button class="button subtle" id="upload-pause" disabled>Pause upload</button></div><progress id="upload-progress" value="0" max="100" aria-label="Upload progress"></progress><p id="upload-status" class="helper-text" role="status">Choose videos to get started. Nothing uploads until you press Upload.</p></section></div><section id="browser-compression" aria-labelledby="browser-compress-title" hidden></section>`;

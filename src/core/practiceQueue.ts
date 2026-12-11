@@ -1,3 +1,5 @@
+// Rules for a practice session: which videos go in the queue, how the timer counts,
+// and moving to the next video. Used by the Practice tab. No screen code.
 import { effectiveRating } from "./ratings";
 import { matchesLabels } from "./labels";
 import { videoInSource } from "./library";
@@ -117,6 +119,7 @@ export function beginPractice(
     position: 0,
   };
 }
+// During practice, time counts only while a video is really playing. Break time always counts.
 export function tickPractice(
   state: ActivePractice,
   elapsedMs: number,
@@ -171,6 +174,7 @@ export function playbackContext(state: ActivePractice): PlaybackContext {
     videoId: state.queue[state.index] ?? "",
   };
 }
+// Players can report late. This checks a report belongs to the video on screen now.
 export function matchesPlayback(
   state: ActivePractice | undefined,
   context: PlaybackContext,

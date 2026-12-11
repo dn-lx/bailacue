@@ -1,5 +1,7 @@
 # BailaCue
 
+**New to the code? Start with [How BailaCue works](docs/HOW-IT-WORKS.md)** (plain English, with diagrams).
+
 **Watch. Practise. Repeat.** A private dance video library with Salsa, Bachata and custom dance types for Android
 and iOS, built with React Native, TypeScript and Expo SDK 58.
 

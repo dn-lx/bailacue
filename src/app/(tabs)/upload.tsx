@@ -1,3 +1,5 @@
+// "Add video" tab: choose or record a video, describe it, and save it to the phone
+// or send it to a cloud folder. YouTube links are handled on the /youtube screen.
 import { DancePicker } from "../../components/DancePicker";
 import { ImportPreview } from "../../components/ImportPreview";
 import { SaveDestinationPicker } from "../../components/SaveDestinationPicker";
@@ -42,6 +44,7 @@ export default function Upload() {
   const [importance, setImportance] = useState(5);
   const [ratingSet, setRatingSet] = useState(false);
   const saved = useRef(false);
+  // Choosing another file removes the previous unsaved copy, so unused files do not pile up.
   async function pick(record = false) {
     if (busy) return;
     setBusy(true);
@@ -64,6 +67,7 @@ export default function Upload() {
       setBusy(false);
     }
   }
+  // Adds the video to the library first. A cloud upload then happens on the transfer screen.
   function save() {
     if (!media || !title.trim() || saved.current) return;
     try {

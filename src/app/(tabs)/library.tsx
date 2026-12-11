@@ -1,3 +1,5 @@
+// "Library" tab: search, filter and sort all videos and collections.
+// The filtering rules are in core/library.ts.
 import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";

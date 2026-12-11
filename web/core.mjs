@@ -1,3 +1,5 @@
+// Rules and calculations for the website: cleaning saved data, titles, filtering, sorting
+// and building mixes. No screen drawing here, which makes it easy to test. Used mainly by app.js.
 /** BailaCue web domain logic. No BailaCue account dependency. */
 import { seedLabels, cleanLabels, cleanDetails, normalizeName } from './studio-model.mjs';
 export const STORAGE_KEY = 'bailacue:web:v1';
@@ -69,6 +71,7 @@ export function parseYoutube(input) {
   if (playlistId && /^[A-Za-z0-9_-]{10,100}$/.test(playlistId)) return { providerId: playlistId, kind: 'playlist', id: `youtube:playlist:${playlistId}`, url: `https://www.youtube.com/playlist?list=${playlistId}` };
   throw new Error('This link does not contain a valid YouTube video or playlist.');
 }
+// Saved data and imported backups cannot be trusted, so keep only values that have the expected shape.
 export function cleanState(input) {
   if (!input || input.version !== 1 || typeof input.meta !== 'object' || !Array.isArray(input.youtube)) throw new Error('Choose a BailaCue web backup (version 1).');
   const out = emptyState();
@@ -152,6 +155,7 @@ export function localDay(date = new Date()) {
 }
 function hash(text) { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
 /** @param {import('./types.js').Video[]} videos @param {Record<string, import('./types.js').Metadata>} meta @param {string} day @param {string[]} previous */
+// Leftover: the website no longer has a page that shows daily picks.
 export function dailyPicks(videos, meta, day, previous = []) {
   return ['Salsa', 'Bachata'].flatMap(dance => {
     let pool = videos.filter(v => v.dance === dance);
@@ -180,6 +184,8 @@ function metadataCoverage(value = {}) {
   ].filter(Boolean).length;
 }
 /** @param {import('./types.js').Video[]} videos @param {Record<string, import('./types.js').Metadata>} meta */
+// Order for a random mix: videos with the fewest details come first (so they get described),
+// alternating between dances, random within each group.
 export function practiceQueue(videos, meta, random = Math.random) {
   const groups = new Map();
   for (const video of videos) {

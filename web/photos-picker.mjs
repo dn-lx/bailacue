@@ -1,3 +1,4 @@
+// Lets the owner pick videos from Google Photos on the Upload page (used by studio-ui.mjs).
 // Same-origin proxy avoids browser CORS failures from the Google Photos Picker API.
 const API = '/api/photos-picker/v1';
 const SCOPE = 'https://www.googleapis.com/auth/photospicker.mediaitems.readonly';
@@ -13,6 +14,7 @@ async function request(url, token, options = {}) {
   throw new Error(`Google Photos request failed (${response.status})${details ? ': ' + details : ''}.`);
 }
 
+// Note: DriveConnection in drive.mjs has no authorize() method, so this call appears to fail.
 export async function createPhotosSession(connection) {
   const { access_token: token } = await connection.authorize(SCOPE);
   const data = await (await request(API + '/sessions', token, {

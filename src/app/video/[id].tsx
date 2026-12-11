@@ -1,3 +1,5 @@
+// The screen for one video: play, speed, mirror, loop a section, trim a new clip, notes and delete.
+// YouTube videos are shown by components/YouTubeDetail.tsx instead.
 import { YouTubeDetail } from "../../components/YouTubeDetail";
 import { VideoDetails, VideoContext } from "../../components/VideoDetails";
 import { NotesMoments } from "../../components/NotesMoments";
@@ -46,6 +48,7 @@ import { trimRange } from "../../core/editing";
 import { formatTime, parseTime, validateSegment } from "../../core/practice";
 import { uid, type Video } from "../../core/types";
 import { removeVideo, videoFromExport } from "../../core/library";
+// The player screen, used once we know where the video file or stream is.
 function Player({ video, uri }: { video: Video; uri: VideoSource }) {
   const { library, update, updateVideo } = useLibrary();
   const t = useTheme();
@@ -162,6 +165,7 @@ function Player({ video, uri }: { video: Video; uri: VideoSource }) {
       setError((e as Error).message);
     }
   }
+  // Makes a new, shorter video file. The original is never changed.
   async function trim() {
     try {
       const range = section();
@@ -734,6 +738,7 @@ function Player({ video, uri }: { video: Video; uri: VideoSource }) {
     </SafeAreaView>
   );
 }
+// First finds where to play the video from (phone or cloud), then shows the player.
 export default function VideoDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { library, updateVideo } = useLibrary();

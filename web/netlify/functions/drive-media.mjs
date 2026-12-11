@@ -1,3 +1,5 @@
+// Netlify server function at /api/drive-video/<id>. player.mjs uses it to play Drive videos.
+// It looks up which files are allowed, then lets drive-stream.mjs send them.
 import catalogue from '../../catalogue.json' with { type: 'json' };
 import publicConfig from '../../public-config.json' with { type: 'json' };
 import { createMediaHandler } from '../../drive-stream.mjs';
@@ -19,6 +21,7 @@ async function loadPublishedFile(id) {
 let manifestCache = null;
 let manifestExpiresAt = 0;
 
+// Is this id one of the smaller copies listed in the database?
 async function loadOptimizedFile(id) {
   if (!publicConfig.supabaseUrl || !publicConfig.supabasePublishableKey) return null;
   if (Date.now() > manifestExpiresAt) {

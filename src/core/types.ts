@@ -1,3 +1,5 @@
+// The shapes of all the app's data. "Library" is the one object that holds everything:
+// videos, playlists, practice history, connections and settings. Used almost everywhere.
 import type { SourceNumbering } from "./numbering";
 import { defaultReminders, type ReminderPreferences } from "./reminders";
 export type DanceStyle = string;

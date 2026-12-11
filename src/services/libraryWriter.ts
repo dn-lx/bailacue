@@ -1,3 +1,5 @@
+// Saves library changes to the phone one at a time, in order. Used only through store.tsx.
+// update() is fire-and-forget; commit() lets the caller wait until the data is really saved.
 import { ensureDailyPick } from "../core/recommendations";
 import { normalizeSourceTitles } from "../core/numbering";
 import { emptyLibrary, type Library } from "../core/types";

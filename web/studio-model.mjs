@@ -1,3 +1,5 @@
+// Small data rules for labels, video details and numbered file names. No screen code.
+// Used by app.js, core.mjs, studio-ui.mjs, drive.mjs and player.mjs.
 export const LABEL_TYPES = ['Level', 'Style & timing', 'Moves', 'Artist', 'Video type', 'Style', 'Technique', 'Position', 'Musicality'];
 const suggestions = [
   ['Salsa On1', 'Style', 'Salsa'], ['Salsa On2', 'Style', 'Salsa'], ['Cuban / Casino', 'Style', 'Salsa'], ['Rueda de Casino', 'Style', 'Salsa'], ['Colombian / Cali', 'Style', 'Salsa'],
@@ -10,6 +12,7 @@ export function isArtistType(type) { return type === 'Artist' || type === 'Teach
 export function normalizeName(value) { return String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase(); }
 export function newId() { return typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, '0')).join(''); }
 export function seedLabels() { return suggestions.map(([name, type, dance], i) => ({ id: `label-${i + 1}`, name, type, dance })); }
+// Drops broken or duplicate labels from saved data.
 export function cleanLabels(input) {
   if (!Array.isArray(input)) return seedLabels();
   const seen = new Set(), ids = new Set();
@@ -39,6 +42,7 @@ export function cleanDetails(value = {}) {
   return { labelIds: ids('labelIds'), artistIds: ids('artistIds'), moveIds: ids('moveIds'), styleTimingIds: ids('styleTimingIds'), moves: strings('moves'), danceStyles: strings('danceStyles'), level, recordedAt: date, event: String(value.event || '').slice(0, 160), location: String(value.location || '').slice(0, 160), bpm: Number.isFinite(Number(value.bpm)) && Number(value.bpm) > 0 && Number(value.bpm) < 400 ? Number(value.bpm) : null,
     loops: Array.isArray(value.loops) ? value.loops.filter(v => v && Number.isFinite(v.start) && Number.isFinite(v.end) && v.start >= 0 && v.end > v.start).slice(0, 30).map(v => ({ id: String(v.id || '').slice(0, 80), name: String(v.name || 'Practice loop').slice(0, 80), start: v.start, end: v.end })) : [] };
 }
+// Uploaded files are named by number; this finds the next free one.
 export function nextNumber(names, reserved = 0) {
   let max = Math.max(0, Number(reserved) || 0);
   for (const name of names) { const stem = String(name).replace(/\.[^.]+$/, ''); if (/^\d{1,9}$/.test(stem)) max = Math.max(max, Number(stem)); }

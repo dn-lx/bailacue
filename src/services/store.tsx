@@ -1,3 +1,5 @@
+// The "store": holds the whole library in memory and shares it with every screen.
+// Screens call useLibrary() to read it, and update() or commit() to change it.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
   createContext,
@@ -27,6 +29,7 @@ type Store = {
   updateVideo: (id: string, changes: Partial<Video>) => void;
 };
 const Context = createContext<Store | null>(null);
+// Opens the phone database (moving over data from old app versions) before the app is shown.
 export function LibraryProvider({ children }: React.PropsWithChildren) {
   const [boot, setBoot] = useState<{
     repository: LocalRepository;
@@ -100,6 +103,7 @@ export function LibraryProvider({ children }: React.PropsWithChildren) {
     </Context.Provider>
   );
 }
+// One "profile" is one separate library on this phone. Switching profile starts this afresh.
 function ProfileScope({
   children,
   repository,

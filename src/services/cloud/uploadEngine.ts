@@ -1,3 +1,5 @@
+// The resumable upload to Google Drive or Dropbox. It saves its progress after each step.
+// Used by upload.native.ts and upload.web.ts.
 import { safeVideoName } from "../../core/numbering";
 import { mapDriveVideo } from "../providers/googleDrive";
 import { mapDropboxVideo } from "../providers/dropbox";
@@ -44,6 +46,7 @@ function ascii(value: unknown) {
     (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
   );
 }
+// Safe to call again after a failure: it checks what already arrived instead of creating a second file.
 export async function uploadFile(
   input: PendingUpload,
   folderId: string,

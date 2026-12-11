@@ -1,3 +1,6 @@
+// Talks to Google Drive from the browser: sign in with Google, list the dance folders and
+// upload videos. Used by app.js, studio-ui.mjs and browser-compressor.mjs.
+// Note: saving the Google connection still goes to the old Supabase function.
 import { COMPRESSED_FOLDERS, OPTIMIZED_PRESET, QUALITIES } from './optimized-delivery.mjs';
 import { SOURCES } from './core.mjs';
 import { mapDriveFile, nextNumber, numberedName } from './studio-model.mjs';
@@ -33,6 +36,7 @@ function md5Block(state, bytes, offset = 0) {
   state[2] = (state[2] + c) >>> 0;
   state[3] = (state[3] + d) >>> 0;
 }
+// A fingerprint of the file, compared with Drive's to avoid uploading the same video twice.
 export async function fileMd5Checksum(file, chunkSize = 4 * 1024 * 1024) {
   const state = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
   const buffer = new Uint8Array(64);
@@ -74,6 +78,8 @@ export class DriveConnection {
     if (!this.connected) await this.restoreMePlus();
     if (!this.connected && this.clientId) await googleSdk();
   }
+  // Leftover from the Supabase setup: asks the old function for a saved Google connection.
+  // A Neon login is not accepted there.
   async restoreMePlus() {
     const raw = globalThis.localStorage?.getItem('bailacue:web:admin-session:v1');
     if (!raw) return false;
@@ -202,6 +208,7 @@ export class DriveConnection {
     }
   }
 
+  // Uploads in pieces, so an interrupted upload can continue where it stopped.
   async upload(job, onProgress, signal) {
     const optimized = job.folderId === COMPRESSED_FOLDERS[job.dance] &&
       job.appProperties?.bailacuePreset === OPTIMIZED_PRESET && QUALITIES.includes(job.appProperties?.bailacueQuality);

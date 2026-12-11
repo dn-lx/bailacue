@@ -1,3 +1,5 @@
+// The "manifest": a list saying which smaller copies exist for each original video.
+// Used by the player, the compressor and the server function that sends videos.
 // Owner-published free H.264/AAC Google Drive copies. Originals keep their IDs.
 export const OPTIMIZED_ROOT = '1CErkH8BmExpKGZXHSl1hnDbs6fgr08PQ';
 export const OPTIMIZED_FOLDERS = Object.freeze({
@@ -19,6 +21,7 @@ const FILE_ID = /^[A-Za-z0-9_-]{10,100}$/;
 const SOURCE_ID = /^drive:[A-Za-z0-9_-]{10,100}$/;
 const NAME = /^[A-Za-z0-9_.()-]{1,190}\.mp4$/i;
 
+// The manifest decides what the server may send, so every entry is checked strictly.
 export function parseOptimizedManifest(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       input.rootFolderId !== OPTIMIZED_ROOT || !Array.isArray(input.entries) ||

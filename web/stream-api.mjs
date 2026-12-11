@@ -1,3 +1,5 @@
+// Leftover: server code for the retired paid Cloudflare Stream feature.
+// The live function (netlify/functions/stream.mjs) just answers "disabled"; only tests import this file.
 import { DRIVE_ID, STREAM_UID, streamFromApi } from './stream-delivery.mjs';
 
 const ROOT = '1elTpDpgefwwlnrSEFc8vyREt3HUpDS8P';

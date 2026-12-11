@@ -17,6 +17,7 @@ const cookieFrom = token => Buffer.from(String(token || ''), 'base64url').toStri
 export function createNeonCompat({ fetcher = fetch } = {}) {
   let anonymous = { token: '', expires: 0 };
 
+  // Neon needs a token even for visitors. Fetch one and reuse it while it is valid.
   async function anonymousToken() {
     if (Date.now() < anonymous.expires) return anonymous.token;
     const response = await fetcher(`${AUTH}/token/anonymous`, { cache: 'no-store' });
@@ -26,6 +27,7 @@ export function createNeonCompat({ fetcher = fetch } = {}) {
     return token;
   }
 
+  // Builds the session shape the old code expects. The Neon cookie is carried inside "refresh_token".
   async function session(cookie) {
     const response = await fetcher(`${AUTH}/token`, { headers: { cookie }, cache: 'no-store' });
     const token = response.ok ? (await response.json())?.token : null;
@@ -37,6 +39,7 @@ export function createNeonCompat({ fetcher = fetch } = {}) {
     });
   }
 
+  // Sign in, renew, "who am I" and sign out, translated to Neon Auth.
   async function auth(request, url, path) {
     const body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
     const origin = request.headers.get('origin') || url.origin;
@@ -68,6 +71,7 @@ export function createNeonCompat({ fetcher = fetch } = {}) {
     return fail(404, 'Unknown sign-in action.');
   }
 
+  // Database reads and writes. Only BailaCue tables and functions may pass through.
   async function rest(request, url, path) {
     const headers = new Headers({ Authorization: request.headers.get('authorization') || `Bearer ${await anonymousToken()}` });
     for (const name of ['content-type', 'prefer', 'accept']) {

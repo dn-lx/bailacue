@@ -1,3 +1,5 @@
+// Answers "where do I play this video from?": a phone file, a downloaded copy,
+// or a Drive/Dropbox stream. Used by the video screens.
 import * as Network from "expo-network";
 import type { VideoSource } from "expo-video";
 import type { Library, Video } from "../../core/types";
@@ -5,6 +7,7 @@ import { resolveMedia, deleteMedia } from "../media";
 import { provider } from "./provider";
 import { ProviderError } from "../providers/types";
 export class RevokedAccess extends Error {}
+// If the owner took away your access, the downloaded copy must go too.
 async function removeDownload(video: Video) {
   if (video.offlineUri) await deleteMedia(video.offlineUri);
   if (video.thumbnail?.startsWith("file:")) await deleteMedia(video.thumbnail);

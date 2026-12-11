@@ -1,8 +1,11 @@
+// Turns the list of files in a cloud folder into library videos, keeping your notes
+// and ratings when a folder is refreshed. Used by services/cloud/scan.ts.
 import { planNumbering, sourceStyle } from "./numbering";
 import { v5 } from "uuid";
 import type { CloudFolder, Connection, Library, Video } from "./types";
 import type { RemoteVideo } from "../services/providers/types";
 const namespace = "9deae7a6-f284-48fe-8e96-8e476a1bc985";
+// The same cloud file always gets the same id, so its notes find it again.
 export function remoteId(connection: Connection, fileId: string) {
   return v5(
     `${connection.provider}:${connection.accountId}:${fileId}`,

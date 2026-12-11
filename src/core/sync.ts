@@ -1,3 +1,5 @@
+// Converts the library into a portable copy (for backups and Google Sheets) and back.
+// Phone file paths and sign-in secrets are deliberately left out.
 import { emptyLibrary, type Library } from "./types";
 import { migrateLibrary } from "./dances";
 import { libraryLabels } from "./labels";

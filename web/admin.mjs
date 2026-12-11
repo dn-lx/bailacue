@@ -1,3 +1,5 @@
+// BailaCueAdmin: the website's only door to the shared database (read, save, sign in).
+// Used by app.js. It speaks Supabase-style requests; on the Neon version neon-compat.mjs answers them.
 // Public reading/metadata editing and owner-only source management.
 // Only a Supabase publishable key is used in the browser; Postgres RLS owns authorization.
 const SESSION_KEY = 'bailacue:web:admin-session:v1';
@@ -22,6 +24,7 @@ export class BailaCueAdmin {
   get isSignedIn() { return !!this.session; }
 
   /** @param {string} path @param {{method?:string,payload?:any,auth?:boolean,retry?:boolean,headers?:Record<string,string>}} [options] */
+  // All requests go through here. If the login has expired, it renews it once and tries again.
   async call(path, { method = 'GET', payload, auth = false, retry = true, headers = {} } = {}) {
     if (!this.ready) throw new Error('BailaCue admin authentication has not been configured.');
     if (auth) await this.ensureSession();
@@ -67,6 +70,7 @@ export class BailaCueAdmin {
     if (this.session.expires_at <= Math.floor(Date.now() / 1000) + 60) await this.refresh();
   }
 
+  // Being signed in is not enough: the user must also be listed in the admins table.
   async checkAdmin() {
     const user = await this.call('/auth/v1/user', { auth: true });
     const rows = await this.call(`/rest/v1/bailacue_web_admins?select=user_id&user_id=eq.${encodeURIComponent(user.id)}`, { auth: true });
@@ -131,6 +135,7 @@ export class BailaCueAdmin {
   }
 
   /** Public, bounded metadata edits. No account or session is needed. */
+  // Works without signing in. A database function checks the values and merges only the changed fields.
   async patchMetadata(videoId, patch) {
     return this.call('/rest/v1/rpc/bailacue_patch_web_metadata', {
       method: 'POST', payload: { p_video_id: videoId, p_patch: patch },

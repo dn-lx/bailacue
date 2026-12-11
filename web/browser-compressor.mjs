@@ -1,3 +1,6 @@
+// Owner tool that makes smaller copies of videos inside the browser, uploads them to
+// Cloudflare R2 and records them in the manifest. Shown on the Upload page (studio-ui.mjs).
+// The upload step needs the old Supabase function, so it does not work on the Neon version.
 import { OPTIMIZED_PRESET, OPTIMIZED_ROOT, QUALITIES, parseOptimizedManifest, renditions } from './optimized-delivery.mjs';
 
 const PROFILES = {
@@ -41,6 +44,7 @@ async function temporaryFile() {
   return { handle, remove: () => root.removeEntry(name).catch(() => {}) };
 }
 
+// Gets the original video from Drive so it can be re-encoded.
 async function openSource(video, connection, report, signal) {
   if (typeof VideoEncoder === 'undefined' || typeof VideoDecoder === 'undefined') {
     throw new Error('This browser does not provide video encoding. Try current Safari on your iPad.');
@@ -80,6 +84,7 @@ async function openSource(video, connection, report, signal) {
   }
 }
 
+// Does the actual shrinking on this computer. No paid service is used.
 async function encode(source, quality, filename, report, signal) {
   const { media, input, track, audio, width, height, duration, bytes } = source;
   const { Output, Mp4OutputFormat, BufferTarget, StreamTarget, Conversion } = media;

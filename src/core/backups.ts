@@ -1,3 +1,5 @@
+// Creates, checks and merges backup files. A backup from outside is not trusted,
+// so every field is validated before it can reach your library.
 import { emptyLibrary, uid, type Library } from "./types";
 import { metadataSnapshot, restoreSnapshot } from "./sync";
 import { readDeviceLibrary } from "../services/local/libraryFormat";
@@ -28,6 +30,7 @@ const forbidden = new Set([
   "cloudSettings",
   "activePractice",
 ]);
+// Rejects a backup that contains passwords, tokens or tricks hidden in field names.
 function safeTree(value: unknown, depth = 0): void {
   if (depth > 40) throw new Error("The backup has too many nested fields.");
   if (value === null || typeof value !== "object") return;

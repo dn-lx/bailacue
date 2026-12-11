@@ -1,3 +1,5 @@
+// Connects the user's own Google Drive or Dropbox account and hands out access tokens.
+// Dropbox keys are kept in the vault (secure storage). There is no BailaCue account.
 import * as AuthSession from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";

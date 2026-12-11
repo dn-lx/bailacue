@@ -1,3 +1,7 @@
+// The website's main program, loaded by index.html. It draws every page (Library, Mixes,
+// Settings, Labels, Upload), handles clicks, and joins together the other modules:
+// core.mjs (rules), admin.mjs (shared database), player.mjs (video), studio-ui.mjs (admin pages).
+// Your own things (mix, recent videos) stay in this browser. Shared things go to the database.
 import { STORAGE_KEY, SOURCES, emptyState, cleanState, parseYoutube, displayTitle, localDay, dailyPicks, practiceQueue, filterVideos, embedUrl, clampPlayerHeight, clampMixCount, recordRecent, recentOpenings, moveQueueItem, appendFilteredToMix } from './core.mjs';
 import { cleanLabels, formatTime, normalizeName, newId } from './studio-model.mjs';
 import { BailaCueAdmin } from './admin.mjs';
@@ -41,6 +45,7 @@ const iconPaths = {
 };
 function icon(name) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || iconPaths.play}</svg>`; }
 function hydrateIcons(root = document) { root.querySelectorAll('[data-icon]').forEach(el => { if (el instanceof HTMLElement) el.innerHTML = icon(el.dataset.icon); }); }
+// Makes text safe to put inside HTML, so a video title cannot run as code.
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
 let state = emptyState();
 const LEGACY_BACKUP_KEY = 'bailacue:web:before-public-v1';
@@ -88,6 +93,7 @@ const studioPlayer = new StudioPlayer({
   toast,
 });
 function requireAdmin() { if (admin.isAdmin) return true; toast(admin.isSignedIn ? 'Only the administrator can edit BailaCue.' : 'Only the administrator can edit BailaCue. Sign in to continue.'); return false; }
+// Saves to the shared database one at a time per key, so an older save cannot overwrite a newer one.
 function publishKey(key, payload) {
   if (!admin.isAdmin) return Promise.resolve();
   const prior = publishChains.get(key) || Promise.resolve();
@@ -97,6 +103,7 @@ function publishKey(key, payload) {
   return current;
 }
 function publishLabels() { return publishKey('labels', { items: state.labels }); }
+// Only these fields are sent to the shared database. Anything else stays in this browser.
 function publicMetadata(value = {}) {
   const kept = ['title', 'notes', 'labelIds', 'artistIds', 'recordedAt', 'event', 'location', 'rating', 'moves', 'danceStyles', 'moveIds', 'styleTimingIds', 'level', 'cues'];
   return Object.fromEntries(kept.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]]));
@@ -105,6 +112,7 @@ function publishDrive() {
   if (!admin.isAdmin) return;
   for (const video of state.drive) publishKey('drive:' + video.id, video);
 }
+// Waits until typing pauses before saving, and ignores replies to saves that are already out of date.
 function queueMetaPublish(id) {
   const version = (metadataVersions.get(id) || 0) + 1;
   metadataVersions.set(id, version);
@@ -139,6 +147,7 @@ function applyAccess() {
   document.body.classList.toggle('is-admin', admin.isAdmin);
   $('#admin-logout').hidden = !admin.isSignedIn;
 }
+// studio-ui.mjs cannot see this file's variables, so we hand it the data and helpers it needs.
 function studioContext() { return { state: () => state, save: () => { const saved = save(); if (saved && admin.isAdmin) { publishLabels(); publishDrive(); } return saved; }, saveLabels: async () => { if (!save()) return false; if (!admin.isAdmin) throw new Error('Sign in as the administrator to publish labels.'); await publishLabels(); return true; }, patchMeta, toast, videos, connection, admin, optimizedFor: video => optimizedMap.get(video.id), ensureDriveOriginal: async video => {
   if (catalogue.some(item => item.id === video.id)) return;
   await admin.put('drive:' + video.id, video);
@@ -184,6 +193,7 @@ function mountVideoDetails() { if (!selected) return; const v = selected, m = me
 }
 
 
+// The full video list: the shipped catalogue plus videos added later. Later entries win for the same id.
 function videos() { return [...new Map([...catalogue, ...state.drive, ...state.youtube].map(v => [v.id, v])).values()]; }
 function driveVideos() { return videos().filter(v => v.provider === 'drive'); }
 function videoById(id) { return videos().find(v => v.id === id); }
@@ -193,6 +203,7 @@ function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); storageAvailable = true; return true; }
   catch { storageAvailable = false; toast('Browser storage is unavailable. Export a backup to keep your changes.'); return false; }
 }
+// The single way to change a video's details. Anyone may edit; videos that only exist on this computer are not published.
 function patchMeta(id, patch) {
   const change = publicMetadata(patch);
   state.meta[id] = { ...meta(id), ...change };
@@ -220,6 +231,7 @@ function pick(v) {
   return `<article class="pick-card"><div class="pick-visual ${v.dance.toLowerCase()}">${artwork(v, true)}${badge(v.dance)}<span class="pick-type">TODAY’S PICK</span><button class="play-round" data-action="open" data-autoplay="true" data-id="${esc(v.id)}" aria-label="Play ${esc(displayTitle(v, state.meta, state.labels))}">${icon('play')}</button><div class="pick-overlay"><h3>${esc(displayTitle(v, state.meta, state.labels))}</h3><span>A ${v.dance.toLowerCase()} cue for today</span></div></div><div class="pick-detail"><div>${levelPill(v.id)}<p>${meta(v.id).level ? `Level: ${esc(meta(v.id).level)}.` : 'A fresh cue from your fixed collection.'}</p></div><button class="text-button" data-action="open" data-id="${esc(v.id)}">Watch video ${icon('arrow')}</button></div></article>`;
 }
 function heading(eyebrow, title, description, extra = '') { return `<div class="page-heading"><div><span class="eyebrow">${esc(eyebrow)}</span><h1>${esc(title)}</h1><p>${esc(description)}</p></div>${extra}</div>`; }
+// Leftover: only renderToday() uses this, and no page shows that view any more.
 function ensurePicks(refresh = false) {
   const today = localDay();
   if (refresh || !state.daily || state.daily.day !== today || state.daily.ids.some(id => !videoById(id)) || state.daily.ids.length !== 2) {
@@ -295,6 +307,7 @@ function renderFilterChips() {
   $('#advanced-count').hidden = advanced === 0;
   $('#advanced-count').textContent = advanced ? advanced + ' applied' : '';
 }
+// Redraws only the video grid, so the search box keeps focus while you type.
 function renderResults() {
   const matches = filterVideos(videos(), state.meta, { ...filters, randomSeed }, state.labels);
   const displayedPageSize = window.matchMedia('(max-width: 480px)').matches ? 12 : pageSize;
@@ -339,6 +352,7 @@ function updateMixCounter() {
     mixCounter.setAttribute('aria-label', `${mixSize} ${mixSize === 1 ? 'video' : 'videos'} in mix`);
   }
 }
+// Draws whichever page is currently selected.
 function render() {
   if (uploadRunning() && activeView === 'upload') return;
   const titles = { library: 'Library', practice: 'Mixes', settings: 'Settings', labels: 'Labels', upload: 'Add videos' };
@@ -410,6 +424,7 @@ function showMetadataIsland(video) {
   island.hidden = false;
   metadataIslandTimeout = setTimeout(() => hideMetadataIsland(), 6500);
 }
+// Opens a video. If a queue (mix) is given, the next video starts when this one ends.
 function openPlayer(id, queue = null, override = null, localUrl = '', autoPlay = false) {
   const v = override || videoById(id); if (!v) return;
   selected = v;
@@ -465,6 +480,7 @@ async function loadCatalogue() {
   if (!catalogue.length) throw new Error('The fixed collections are empty.');
   $('#nav-count').textContent = String(videos().length);
 }
+// Older versions kept more data in the browser. This keeps a copy before shared data replaces it.
 function protectLegacyBrowserData() {
   try {
     if (localStorage.getItem(LEGACY_BACKUP_KEY)) return;
@@ -475,6 +491,8 @@ function protectLegacyBrowserData() {
   } catch { /* Existing storage remains untouched when unreadable. */ }
 }
 function resetPublicContent() { state.meta = {}; state.youtube = []; state.drive = []; state.labels = emptyState().labels; streamMap.clear(); optimizedMap.clear(); }
+// Reads the shared database. Each row's key says what it is (meta:, youtube:, drive:, labels, ...).
+// The shared copy wins over what this browser remembered.
 async function loadSharedContent() {
   if (!admin.ready) return;
   const rows = await admin.readContent();
@@ -737,6 +755,7 @@ window.addEventListener('resize', () => {
   if (playerDialog.open) applyVideoHeight(state.playerHeight);
 });
 for (const [selector, key] of [['#detail-recorded','recordedAt'],['#detail-event','event'],['#detail-location','location']]) $(selector).addEventListener('change', event => { if (selected) patchMeta(selected.id, { [key]: event.target.value }); });
+// First thing that happens: read the public settings that the build wrote, then start the app.
 async function loadConfiguration() { try { const config = await (await fetch('/public-config.json', { cache: 'no-store' })).json(); admin.configure(config); if (!connection.clientId && /^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(config.googleClientId || '')) connection.clientId = config.googleClientId; } catch { /* The public catalogue is still accessible without admin configuration. */ } }
 $('.develop-badge').hidden = !location.hostname.startsWith('develop--') && location.hostname !== 'localhost';
 hydrateIcons(); applyTheme(); loadConfiguration().finally(start);

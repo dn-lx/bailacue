@@ -1,3 +1,5 @@
+// The phone app starts here. It loads fonts, opens the saved library, applies the optional
+// privacy lock, starts background syncing and sets up screen navigation (Expo Router).
 import { MotionProvider } from "../components/motion";
 import { SheetSync } from "../components/SheetSync";
 import { CloudDiscovery } from "../components/CloudDiscovery";
@@ -15,6 +17,7 @@ import { useTheme } from "../components/theme";
 import { syncReminders, listenReminders } from "../services/reminders";
 import { PrivacyGate } from "../components/PrivacyGate";
 import { Txt, Button } from "../components/ui";
+// Waits until the library is loaded before showing any screen.
 function Shell() {
   const { ready, error, library, profileId, retryInitialization } =
     useLibrary();

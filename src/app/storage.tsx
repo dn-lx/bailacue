@@ -1,3 +1,5 @@
+// "Storage" screen: connect Google Drive or Dropbox, add folders, refresh them,
+// rename files and disconnect. Opened from Settings.
 import { danceTypes } from "../core/dances";
 import { DancePicker } from "../components/DancePicker";
 import { LabelPicker } from "../components/LabelPicker";

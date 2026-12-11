@@ -1,3 +1,5 @@
+// Keeps video details in step with a Google Sheet the user chose (optional).
+// Used by the Sheets screen and by components/SheetSync.tsx, which runs it regularly.
 import { libraryLabels, removeLibraryLabel } from "../../core/labels";
 import { canonical, type PortableLibrary } from "../../core/backups";
 import { mergeMetadata } from "../../core/metadataMerge";
@@ -39,6 +41,7 @@ export const clientFor = (library: Library, connectionId: string) => {
   });
 };
 const locks = new Map<string, Promise<SheetSyncState>>();
+// Compares three versions (last synced, phone, sheet). If both sides changed the same thing, the user decides.
 export function syncSheet(options: {
   repository: LocalRepository;
   profileId: string;

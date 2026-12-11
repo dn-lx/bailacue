@@ -1,7 +1,10 @@
+// The website's video player (StudioPlayer): Drive files and YouTube, with speed, mirror,
+// volume, quality choice and full screen. Used by app.js.
 import { embedUrl } from './core.mjs';
 import { formatTime } from './studio-model.mjs';
 import { chooseRendition, renditions } from './optimized-delivery.mjs';
 import publicConfig from './public-config.json' with { type: 'json' };
+// A smaller copy lives either in Cloudflare R2 (via the old Supabase function) or in Google Drive.
 export function renditionUrl(copy) {
   return copy?.r2Key
     ? `${publicConfig.supabaseUrl}/functions/v1/bailacue-r2/media?key=${encodeURIComponent(copy.r2Key)}`
@@ -25,6 +28,7 @@ const paths = {
 };
 function mediaIcon(name) { return `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`; }
 let youtubePromise;
+// YouTube's player script is loaded only when a YouTube video is first opened.
 function loadYoutube() {
   if ((/** @type {any} */ (window)).YT?.Player) return Promise.resolve();
   if (!youtubePromise) youtubePromise = new Promise((resolve, reject) => {
@@ -156,6 +160,8 @@ export class StudioPlayer {
       this.status('This video is taking longer than expected. You can retry without leaving the page.');
     }, 6000);
   }
+  // Picks where to play from: a smaller copy, your own Google connection, or our server.
+  // "generation" lets late events from a previously opened video be ignored.
   async open(video, localUrl = '', autoPlay = false) {
     this.stop(); const generation = this.generation; this.video = video; this.autoStartPending = autoPlay;
     this.lastLocalUrl = localUrl; this.lastAutoPlay = autoPlay; this.failedOptimizedIds = [];
