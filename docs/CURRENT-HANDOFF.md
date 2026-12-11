@@ -21,14 +21,14 @@ because the mocked file has no `digest` method. Native source/tests/dependencies
 are unchanged from the starting commit. No private-account or production writes.
 
 Hosted verification of application commit `9f6079d21a8e9be986d5b441d44df4ae1cb7fb62`:
-[BailaCue web passed](https://github.com/dn-lx/bailacue/actions/runs/45876524725),
+[BailaCue web passed](https://github.com/dn-lx/dance-video-library/actions/runs/45876524725),
 including the existing Python/iPad checks. The
-[mobile visual run](https://github.com/dn-lx/bailacue/actions/runs/45876524662)
+[mobile visual run](https://github.com/dn-lx/dance-video-library/actions/runs/45876524662)
 passed 15/18 cases; all three failures concern the mute control extending 8.5px
 past the left edge at 320px. The
-[earlier develop run](https://github.com/dn-lx/bailacue/actions/runs/45869410123)
+[earlier develop run](https://github.com/dn-lx/dance-video-library/actions/runs/45869410123)
 has the same failures and measurements. The earlier
-[main checks](https://github.com/dn-lx/bailacue/actions/runs/45869883586)
+[main checks](https://github.com/dn-lx/dance-video-library/actions/runs/45869883586)
 also confirm the same two native-upload mock failures. These unrelated issues
 remain for separate work; title tests pass and `main` is unchanged.
 

@@ -19,7 +19,7 @@
 The same source targets iPhone. Installing it on iPhone requires a signed build via Apple’s distribution or device-install workflow.
 
 1. Install Apple's **free Swift Playground** app from the App Store: https://apps.apple.com/de/app/swift-playground/id908519492
-2. Download the `develop` branch ZIP of this repository from GitHub into the iPad **Files** app: https://github.com/dn-lx/bailacue/archive/refs/heads/develop.zip
+2. Download the `develop` branch ZIP of this repository from GitHub into the iPad **Files** app: https://github.com/dn-lx/dance-video-library/archive/refs/heads/develop.zip
 3. Unzip in Files, open `bailacue-develop/ipad-processor/` and locate `BailaCueProcessor.swiftpm`.
 4. Open that .swiftpm project with Swift Playground. If it doesn't appear, use **Share → Swift Playground** or copy the project into the Swift Playgrounds folder in Files and open it from the app.
 5. Before Google sign-in works, perform the OAuth client configuration below, then run the app in Swift Playground. This is a **source project**, not a pre-signed .ipa or an App Store installation.

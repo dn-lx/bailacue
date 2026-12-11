@@ -71,7 +71,7 @@ browser; no OAuth client was created. Live cloud upload and authorized Drive
 streaming remain unverified until public client configuration and Google consent.
 See GOOGLE-SETUP.md.
 
-GitHub writes use GitHub MCP. Netlify is linked to dn-lx/bailacue, production branch
+GitHub writes use GitHub MCP. Netlify is linked to dn-lx/dance-video-library, production branch
 main, develop the only additional branch deployment. This update targets
 https://develop--bailacue.netlify.app. Primary 0.1 content is retained. No paid service,
 plan upgrade, production Me+ database change or BailaCue account system is introduced.
