@@ -112,7 +112,8 @@ flowchart LR
   W --> WS["web/scripts/ : builds the finished website"]
   W --> WTO["web/tools/ : Python video converters for your computer"]
 
-  S --> SA["src/app/ : one file per screen"]
+  S --> SA["src/app/ : one file per screen address"]
+  S --> SF["src/features/ : big screens, split into small files"]
   S --> SCO["src/components/ : reusable pieces of screen"]
   S --> SCR["src/core/ : rules and calculations, no screen code"]
   S --> SSV["src/services/ : saving, files, outside services"]
@@ -390,6 +391,17 @@ These come from reading the code. They were not tried on the live site.
 Each file in `src/app/` is one screen. The file name is the screen's address.
 This is called **routing** and Expo Router does it.
 
+Three big screens keep only a one-line file in `src/app/`. Their real code is in
+`src/features/`, one folder per screen:
+
+| Folder | Screen | Where to start |
+|---|---|---|
+| `src/features/practice/` | Practice tab | `practice-screen.tsx` (layout), `use-practice-session.ts` (timer and queue) |
+| `src/features/storage/` | Cloud storage | `storage-screen.tsx` (layout), `use-storage.ts` (connect, rename, disconnect) |
+| `src/features/youtube/` | YouTube import | `youtube-screen.tsx` (layout), `use-youtube-import.ts` (read and save) |
+
+Each other file in these folders is one card or section of that screen.
+
 ```mermaid
 flowchart TD
   ROOT["_layout.tsx : starts the app, opens the library, optional lock"]
@@ -421,7 +433,7 @@ accounts. `oauth/dropbox.tsx` is where Dropbox sign-in returns to.
 
 ```mermaid
 flowchart TD
-  SCR["Screens : src/app"] --> COMP["Components : src/components"]
+  SCR["Screens : src/app and src/features"] --> COMP["Components : src/components"]
   SCR --> STORE["The store : src/services/store.tsx"]
   COMP --> STORE
   SCR --> CORE["Rules : src/core"]
@@ -565,7 +577,9 @@ The Today screen shows **Daily Picks**, chosen by `src/core/recommendations.ts`.
 | Today screen | `src/app/(tabs)/index.tsx` |
 | Library screen | `src/app/(tabs)/library.tsx` |
 | Add video screen | `src/app/(tabs)/upload.tsx` |
-| Practice screen | `src/app/(tabs)/practice.tsx` |
+| Practice screen | `src/features/practice/` |
+| Cloud storage screen | `src/features/storage/` |
+| YouTube import screen | `src/features/youtube/` |
 | The video screen, loop, speed, mirror, trim | `src/app/video/[id].tsx` |
 | The player inside a practice session | `src/components/practice-video.tsx` |
 | How Daily Picks are chosen | `src/core/recommendations.ts` |
