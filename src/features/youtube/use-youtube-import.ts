@@ -304,6 +304,13 @@ export function useYouTubeImport() {
       setSaving(false);
     }
   }
+  function cancelImport() {
+    request.current?.abort();
+    setBusy(false);
+    setWaiting(false);
+    discoveryVersion.current++;
+    setMessage("Cancelled. Your library has not changed.");
+  }
   return {
     library,
     update,
@@ -346,6 +353,7 @@ export function useYouTubeImport() {
     preview,
     fromPlayer,
     save,
+    cancelImport,
   };
 }
 

@@ -3,30 +3,11 @@ import { Card, Txt, Button } from "../../components/ui";
 import { type YouTubeState } from "./use-youtube-import";
 
 export function ImportStatus({ youtube }: { youtube: YouTubeState }) {
-  const {
-    saving,
-    busy,
-    setBusy,
-    message,
-    setMessage,
-    error,
-    setWaiting,
-    request,
-    discoveryVersion,
-  } = youtube;
+  const { cancelImport, saving, busy, message, error } = youtube;
   return (
     <>
       {busy && !saving ? (
-        <Button
-          variant="soft"
-          onPress={() => {
-            request.current?.abort();
-            setBusy(false);
-            setWaiting(false);
-            discoveryVersion.current++;
-            setMessage("Cancelled. Your library has not changed.");
-          }}
-        >
+        <Button variant="soft" onPress={cancelImport}>
           Cancel import
         </Button>
       ) : null}
