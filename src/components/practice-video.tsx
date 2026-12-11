@@ -1,5 +1,5 @@
 // The video player used inside a practice session, including looping saved sections.
-// Used by app/(tabs)/practice.tsx. It reports playing, paused or ended back to the session.
+// Used by features/practice/session-video.tsx. It reports playing, paused or ended back to the session.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Linking, Modal, View } from "react-native";
 import { useVideoPlayer, VideoView, type VideoSource } from "expo-video";
