@@ -9,11 +9,11 @@ import { formatTime } from "../core/practice";
 import type { Segment, Video } from "../core/types";
 import { useTheme } from "./theme";
 import { Button, Chip, Row, Txt, layout } from "./ui";
-import { VideoArea } from "./VideoArea";
-import Timeline from "./Timeline";
+import { VideoArea } from "./video-area";
+import Timeline from "./timeline";
 import { seek, setRate } from "../services/playback";
-import YouTubeEmbed from "./YouTubeEmbed";
-import type { YouTubeObservation } from "./youtubeBridge";
+import YouTubeEmbed from "./youtube-embed";
+import type { YouTubeObservation } from "./youtube-bridge";
 
 export type PracticeVideoProps = {
   video: Video;

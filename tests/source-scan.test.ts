@@ -10,7 +10,7 @@ const remote = vi.hoisted(() => ({
 }));
 vi.mock("../src/services/cloud/vault", () => ({ vault: { get: remote.get } }));
 vi.mock("../src/services/cloud/provider", () => ({ provider: () => remote }));
-vi.mock("../src/services/phoneCopies", () => ({
+vi.mock("../src/services/phone-copies", () => ({
   prepareNamedCopy: remote.prepare,
 }));
 vi.mock("../src/services/media", () => ({ deleteMedia: remote.remove }));

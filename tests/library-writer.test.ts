@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createLibraryWriter } from "../src/services/libraryWriter";
+import { createLibraryWriter } from "../src/services/library-writer";
 it("waits for durable saves, serializes newer changes and preserves state while a write is pending", async () => {
   let release: () => void = () => {};
   const first = new Promise<void>((r) => {

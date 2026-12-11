@@ -1,5 +1,5 @@
 import type { Connection } from "../../core/types";
-import { GoogleDriveProvider } from "../providers/googleDrive";
+import { GoogleDriveProvider } from "../providers/google-drive";
 import { DropboxProvider } from "../providers/dropbox";
 import { accessToken } from "./accounts";
 export function provider(connection: Connection) {

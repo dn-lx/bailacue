@@ -1,10 +1,10 @@
 // "Add video" tab: choose or record a video, describe it, and save it to the phone
 // or send it to a cloud folder. YouTube links are handled on the /youtube screen.
-import { DancePicker } from "../../components/DancePicker";
-import { ImportPreview } from "../../components/ImportPreview";
-import { SaveDestinationPicker } from "../../components/SaveDestinationPicker";
+import { DancePicker } from "../../components/dance-picker";
+import { ImportPreview } from "../../components/import-preview";
+import { SaveDestinationPicker } from "../../components/save-destination-picker";
 import { phoneDestination, uploadDestination } from "../../core/destination";
-import { LabelPicker } from "../../components/LabelPicker";
+import { LabelPicker } from "../../components/label-picker";
 import { libraryLabels } from "../../core/labels";
 import { useRef, useState } from "react";
 import { View } from "react-native";

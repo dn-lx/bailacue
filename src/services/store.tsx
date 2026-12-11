@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { emptyLibrary, type Library, type Video } from "../core/types";
-import { createLibraryWriter } from "./libraryWriter";
+import { createLibraryWriter } from "./library-writer";
 import { vault } from "./cloud/vault";
 import { openLocalRepository } from "./local/repository";
 import { migrateDeviceLibraries } from "./local/migration";

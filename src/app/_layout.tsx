@@ -1,8 +1,8 @@
 // The phone app starts here. It loads fonts, opens the saved library, applies the optional
 // privacy lock, starts background syncing and sets up screen navigation (Expo Router).
 import { MotionProvider } from "../components/motion";
-import { SheetSync } from "../components/SheetSync";
-import { CloudDiscovery } from "../components/CloudDiscovery";
+import { SheetSync } from "../components/sheet-sync";
+import { CloudDiscovery } from "../components/cloud-discovery";
 import React, { useEffect } from "react";
 import { Stack, router } from "expo-router";
 import { View, ActivityIndicator, AppState } from "react-native";
@@ -15,7 +15,7 @@ import { Outfit_600SemiBold } from "@expo-google-fonts/outfit/600SemiBold";
 import { LibraryProvider, useLibrary } from "../services/store";
 import { useTheme } from "../components/theme";
 import { syncReminders, listenReminders } from "../services/reminders";
-import { PrivacyGate } from "../components/PrivacyGate";
+import { PrivacyGate } from "../components/privacy-gate";
 import { Txt, Button } from "../components/ui";
 // Waits until the library is loaded before showing any screen.
 function Shell() {

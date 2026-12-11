@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { TimelineProps } from "./Timeline";
+import type { TimelineProps } from "./timeline";
 import { useTheme } from "./theme";
 import { formatTime } from "../core/practice";
 import { moveTrimHandle } from "../core/editing";

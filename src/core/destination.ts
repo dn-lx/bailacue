@@ -1,5 +1,5 @@
 import type { CloudFolder, Connection, Library, Video } from "./types";
-import type { PendingUpload } from "../services/cloud/uploadEngine";
+import type { PendingUpload } from "../services/cloud/upload-engine";
 import type { RemoteVideo } from "../services/providers/types";
 import { safeVideoName, sourceStyle } from "./numbering";
 import { remoteId } from "./sources";

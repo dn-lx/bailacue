@@ -1,5 +1,5 @@
 import { openDatabaseAsync } from "expo-sqlite";
-import { createSqliteRepository } from "./sqliteRepository";
+import { createSqliteRepository } from "./sqlite-repository";
 import type { LocalRepository } from "./types";
 let opening: Promise<LocalRepository> | undefined;
 export function openLocalRepository() {

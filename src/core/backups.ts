@@ -2,7 +2,7 @@
 // so every field is validated before it can reach your library.
 import { emptyLibrary, uid, type Library } from "./types";
 import { metadataSnapshot, restoreSnapshot } from "./sync";
-import { readDeviceLibrary } from "../services/local/libraryFormat";
+import { readDeviceLibrary } from "../services/local/library-format";
 export type PortableLibrary = ReturnType<typeof metadataSnapshot>;
 export const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
 export type BackupEnvelope = {

@@ -1,9 +1,9 @@
 // The screen for one video: play, speed, mirror, loop a section, trim a new clip, notes and delete.
-// YouTube videos are shown by components/YouTubeDetail.tsx instead.
-import { YouTubeDetail } from "../../components/YouTubeDetail";
-import { VideoDetails, VideoContext } from "../../components/VideoDetails";
-import { NotesMoments } from "../../components/NotesMoments";
-import { Disclosure } from "../../components/Disclosure";
+// YouTube videos are shown by components/youtube-detail.tsx instead.
+import { YouTubeDetail } from "../../components/youtube-detail";
+import { VideoDetails, VideoContext } from "../../components/video-details";
+import { NotesMoments } from "../../components/notes-moments";
+import { Disclosure } from "../../components/disclosure";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEvent } from "expo";
 import {
@@ -38,11 +38,11 @@ import {
   Icon,
 } from "../../components/ui";
 import { useTheme } from "../../components/theme";
-import { CloudVideoControls } from "../../components/CloudVideoControls";
+import { CloudVideoControls } from "../../components/cloud-video-controls";
 import { resolveVideo, RevokedAccess } from "../../services/cloud/playback";
-import Timeline from "../../components/Timeline";
-import { VideoArea } from "../../components/VideoArea";
-import { SaveDestinationPicker } from "../../components/SaveDestinationPicker";
+import Timeline from "../../components/timeline";
+import { VideoArea } from "../../components/video-area";
+import { SaveDestinationPicker } from "../../components/save-destination-picker";
 import { clipDestination, uploadDestination } from "../../core/destination";
 import { trimRange } from "../../core/editing";
 import { formatTime, parseTime, validateSegment } from "../../core/practice";

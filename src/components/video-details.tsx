@@ -6,8 +6,8 @@ import { libraryLabels } from "../core/labels";
 import { isUnrated } from "../core/ratings";
 import { useLibrary } from "../services/store";
 import { Button, Card, Chip, Field, Txt, layout } from "./ui";
-import { DancePicker } from "./DancePicker";
-import { LabelPicker } from "./LabelPicker";
+import { DancePicker } from "./dance-picker";
+import { LabelPicker } from "./label-picker";
 
 export function RatingStars({ video }: { video: Video }) {
   const { updateVideo } = useLibrary();

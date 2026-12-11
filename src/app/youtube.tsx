@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { Screen, Card, Txt, Button, Field, Row, Chip } from "../components/ui";
-import { DancePicker } from "../components/DancePicker";
-import { LabelPicker } from "../components/LabelPicker";
-import YouTubeEmbed from "../components/YouTubeEmbed";
+import { DancePicker } from "../components/dance-picker";
+import { LabelPicker } from "../components/label-picker";
+import YouTubeEmbed from "../components/youtube-embed";
 import { useLibrary } from "../services/store";
 import { libraryLabels } from "../core/labels";
 import {

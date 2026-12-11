@@ -9,16 +9,16 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "./theme";
-import { VideoArea } from "./VideoArea";
+import { VideoArea } from "./video-area";
 import { router, useFocusEffect } from "expo-router";
 import type { Video } from "../core/types";
 import { removeVideo } from "../core/library";
 import { useLibrary } from "../services/store";
 import { Button, Card, Txt, Row, Chip, layout } from "./ui";
-import { VideoDetails } from "./VideoDetails";
-import { NotesMoments } from "./NotesMoments";
-import { Disclosure } from "./Disclosure";
-import YouTubeEmbed from "./YouTubeEmbed";
+import { VideoDetails } from "./video-details";
+import { NotesMoments } from "./notes-moments";
+import { Disclosure } from "./disclosure";
+import YouTubeEmbed from "./youtube-embed";
 import { formatTime } from "../core/practice";
 export function YouTubeDetail({ video }: { video: Video }) {
   const { update, updateVideo } = useLibrary();

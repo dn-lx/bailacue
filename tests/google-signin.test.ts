@@ -17,7 +17,7 @@ import {
   connectGoogle,
   googleToken,
 } from "../src/services/cloud/google.native";
-import { GoogleDriveSetupError } from "../src/services/cloud/googleError";
+import { GoogleDriveSetupError } from "../src/services/cloud/google-error";
 
 beforeEach(() => {
   vi.resetAllMocks();

@@ -3,8 +3,8 @@
 import { reserveUploadNumber, safeVideoName } from "../../core/numbering";
 import { provider } from "../../services/cloud/provider";
 import { scanSource } from "../../services/cloud/scan";
-import { prepareNamedCopy } from "../../services/phoneCopies";
-import { ImportPreview } from "../../components/ImportPreview";
+import { prepareNamedCopy } from "../../services/phone-copies";
+import { ImportPreview } from "../../components/import-preview";
 import {
   assertUploadDestination,
   registerUpload,
@@ -29,7 +29,7 @@ import { uid } from "../../core/types";
 import { remoteId } from "../../core/sources";
 import { vault } from "../../services/cloud/vault";
 import { uploadVideo } from "../../services/cloud/upload";
-import type { PendingUpload } from "../../services/cloud/uploadEngine";
+import type { PendingUpload } from "../../services/cloud/upload-engine";
 import { deleteMedia } from "../../services/media";
 export default function Transfer() {
   const {

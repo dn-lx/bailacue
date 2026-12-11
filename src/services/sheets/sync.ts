@@ -1,8 +1,8 @@
 // Keeps video details in step with a Google Sheet the user chose (optional).
-// Used by the Sheets screen and by components/SheetSync.tsx, which runs it regularly.
+// Used by the Sheets screen and by components/sheet-sync.tsx, which runs it regularly.
 import { libraryLabels, removeLibraryLabel } from "../../core/labels";
 import { canonical, type PortableLibrary } from "../../core/backups";
-import { mergeMetadata } from "../../core/metadataMerge";
+import { mergeMetadata } from "../../core/metadata-merge";
 import { metadataSnapshot, restoreSnapshot } from "../../core/sync";
 import { emptyLibrary, type Library } from "../../core/types";
 import { makeBackup, parseBackup } from "../backup";

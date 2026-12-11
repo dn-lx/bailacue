@@ -6,7 +6,7 @@ import {
   stagedUploadNames,
   sourceRenamePreview,
 } from "../src/core/numbering";
-import { createLibraryWriter } from "../src/services/libraryWriter";
+import { createLibraryWriter } from "../src/services/library-writer";
 import { emptyLibrary, type CloudFolder } from "../src/core/types";
 import { reconcileSource } from "../src/core/sources";
 import { metadataSnapshot, restoreSnapshot } from "../src/core/sync";

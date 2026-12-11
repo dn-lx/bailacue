@@ -18,7 +18,7 @@ import type { CloudFolder } from "../core/types";
 import { provider } from "../services/cloud/provider";
 import { metadataSnapshot } from "../core/sync";
 import { backupFileName, makeBackup, parseBackup } from "../services/backup";
-import { exportBackupFile, pickBackupFile } from "../services/backupFiles";
+import { exportBackupFile, pickBackupFile } from "../services/backup-files";
 import {
   listCloudBackups,
   readCloudBackup,

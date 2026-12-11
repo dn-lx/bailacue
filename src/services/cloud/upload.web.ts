@@ -1,5 +1,5 @@
 import type { Connection, CloudFolder } from "../../core/types";
-import type { PendingUpload } from "./uploadEngine";
+import type { PendingUpload } from "./upload-engine";
 import type { RemoteVideo } from "../providers/types";
 export async function uploadVideo(
   _job: PendingUpload,

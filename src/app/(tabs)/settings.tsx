@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { danceTypes } from "../../core/dances";
-import { LabelPicker } from "../../components/LabelPicker";
+import { LabelPicker } from "../../components/label-picker";
 import { libraryLabels } from "../../core/labels";
 import { router } from "expo-router";
 import { useState } from "react";

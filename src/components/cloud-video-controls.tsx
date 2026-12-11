@@ -6,7 +6,7 @@ import { useLibrary } from "../services/store";
 import type { Video } from "../core/types";
 import { provider } from "../services/cloud/provider";
 import { downloadVideo } from "../services/cloud/download";
-import { prepareNamedCopy } from "../services/phoneCopies";
+import { prepareNamedCopy } from "../services/phone-copies";
 import { deleteMedia, saveToPhotos, shareMedia } from "../services/media";
 export function CloudVideoControls({
   video,

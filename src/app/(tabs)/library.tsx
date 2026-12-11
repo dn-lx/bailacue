@@ -14,8 +14,8 @@ import {
   Card,
   layout,
 } from "../../components/ui";
-import { VideoCard } from "../../components/VideoCard";
-import { LabelPicker } from "../../components/LabelPicker";
+import { VideoCard } from "../../components/video-card";
+import { LabelPicker } from "../../components/label-picker";
 import { useLibrary } from "../../services/store";
 import { useTheme } from "../../components/theme";
 import {

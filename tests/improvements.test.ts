@@ -9,7 +9,7 @@ import {
   practiceQueue,
   savePractice,
   tickPractice,
-} from "../src/core/practiceQueue";
+} from "../src/core/practice-queue";
 import { choosePicks, ensureDailyPick } from "../src/core/recommendations";
 import {
   importYouTube,
@@ -20,7 +20,7 @@ import { metadataSnapshot, restoreSnapshot } from "../src/core/sync";
 import {
   handleYouTubeMessage,
   youtubeHtml,
-} from "../src/components/youtubeBridge";
+} from "../src/components/youtube-bridge";
 const video = (id: string, changes: Partial<Video> = {}): Video => ({
   id,
   title: id,

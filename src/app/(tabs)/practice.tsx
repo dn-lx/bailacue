@@ -1,5 +1,5 @@
 // "Practice" tab: builds a queue of videos and runs a timed session with breaks.
-// Queue and timer rules are in core/practiceQueue.ts; the player is components/PracticeVideo.tsx.
+// Queue and timer rules are in core/practice-queue.ts; the player is components/practice-video.tsx.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Switch, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -12,8 +12,8 @@ import {
   Row,
   layout,
 } from "../../components/ui";
-import { LabelPicker } from "../../components/LabelPicker";
-import { PracticeVideo } from "../../components/PracticeVideo";
+import { LabelPicker } from "../../components/label-picker";
+import { PracticeVideo } from "../../components/practice-video";
 import { useLibrary } from "../../services/store";
 import { useTheme } from "../../components/theme";
 import { danceTypes } from "../../core/dances";
@@ -33,8 +33,8 @@ import {
   type PlaybackContext,
   type ActivePractice,
   type PracticePreferences,
-} from "../../core/practiceQueue";
-import type { YouTubeObservation } from "../../components/youtubeBridge";
+} from "../../core/practice-queue";
+import type { YouTubeObservation } from "../../components/youtube-bridge";
 
 export default function Practice() {
   const { library, update } = useLibrary(),

@@ -14,7 +14,7 @@ import {
   uploadNaming,
 } from "../src/core/destination";
 import { reserveUploadNumber } from "../src/core/numbering";
-import type { PendingUpload } from "../src/services/cloud/uploadEngine";
+import type { PendingUpload } from "../src/services/cloud/upload-engine";
 import {
   moveTrimHandle,
   trimRange,

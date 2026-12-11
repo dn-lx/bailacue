@@ -1,5 +1,5 @@
 import { uid, type Library } from "../../core/types";
-import { readDeviceLibrary } from "./libraryFormat";
+import { readDeviceLibrary } from "./library-format";
 import type { Checkpoint, LocalProfile, LocalRepository } from "./types";
 let opening: Promise<LocalRepository> | undefined;
 export function openLocalRepository(): Promise<LocalRepository> {

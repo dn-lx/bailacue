@@ -1,7 +1,7 @@
 // Reads and writes the library in the phone's SQLite database. The browser version
 // is repository.web.ts. Each video, playlist and session is its own row.
 import { emptyLibrary, uid, type Library } from "../../core/types";
-import { readDeviceLibrary } from "./libraryFormat";
+import { readDeviceLibrary } from "./library-format";
 import type { LocalProfile, LocalRepository, Checkpoint } from "./types";
 
 type Bind = string | number | null;

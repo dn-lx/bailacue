@@ -1,7 +1,7 @@
 // "Today" tab: weekly practice progress and the Daily Picks.
 // How picks are chosen is in core/recommendations.ts.
 import { ProgressBar } from "../../components/motion";
-import { RatingStars } from "../../components/VideoDetails";
+import { RatingStars } from "../../components/video-details";
 import { useEffect } from "react";
 import { View, AppState } from "react-native";
 import { router } from "expo-router";
@@ -18,7 +18,7 @@ import {
   Icon,
 } from "../../components/ui";
 import { radius, shadow, useTheme } from "../../components/theme";
-import { VideoCard } from "../../components/VideoCard";
+import { VideoCard } from "../../components/video-card";
 import { useLibrary } from "../../services/store";
 import { localDay, weekStart } from "../../core/practice";
 import {

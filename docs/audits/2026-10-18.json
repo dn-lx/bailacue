@@ -109,7 +109,7 @@
       "title": "Online videos miss useful thumbnail previews",
       "evidence": [
         "src/core/sources.ts:57",
-        "src/components/VideoCard.tsx:39"
+        "src/components/video-card.tsx:39"
       ],
       "impact": "Provider thumbnails are available in mapped metadata but not assigned when a new remote library video is created. Many online cards show the generic play placeholder.",
       "recommendation": "Fetch/cache authenticated thumbnails securely, preserve placeholders on failure and avoid persisting tokens or expiring media links.",
@@ -178,7 +178,7 @@
       "title": "Preference labels use a different input model",
       "evidence": [
         "src/app/(tabs)/settings.tsx:74",
-        "src/components/LabelPicker.tsx:1"
+        "src/components/label-picker.tsx:1"
       ],
       "impact": "Import, folder and video labels have a searchable picker, while favorite labels use comma-separated text. Artist names containing commas are awkward and suggestions are inconsistent.",
       "recommendation": "Reuse the existing label picker for preferences and offer searchable artist/type filters in Library.",
@@ -219,7 +219,7 @@
       "area": "Privacy",
       "title": "App-switcher and screenshot privacy need explicit validation",
       "evidence": [
-        "src/components/PrivacyGate.tsx:13"
+        "src/components/privacy-gate.tsx:13"
       ],
       "impact": "The lock resets on background only. Inactive transitions and app-switcher snapshots require platform-specific checking; current tests do not demonstrate their protection.",
       "recommendation": "Review inactive-state masking and platform snapshot protection, with a clear user setting and physical-device validation.",
@@ -260,8 +260,8 @@
       "area": "Device lock and import recovery",
       "title": "Background locking can unmount a pending import or editor",
       "evidence": [
-        "src/components/PrivacyGate.tsx:13",
-        "src/components/PrivacyGate.tsx:31",
+        "src/components/privacy-gate.tsx:13",
+        "src/components/privacy-gate.tsx:31",
         "src/app/(tabs)/upload.tsx:27",
         "https://reactnative.dev/docs/appstate"
       ],

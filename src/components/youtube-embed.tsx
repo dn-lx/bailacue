@@ -5,7 +5,7 @@ import {
   handleYouTubeMessage,
   youtubeHtml,
   type YouTubeEmbedProps,
-} from "./youtubeBridge";
+} from "./youtube-bridge";
 export default function YouTubeEmbed(props: YouTubeEmbedProps) {
   const web = useRef<WebView<object>>(null),
     latest = useRef(props),

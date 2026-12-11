@@ -9,9 +9,9 @@ import {
   practiceRandom,
   recordPlayback,
   tickPractice,
-} from "../src/core/practiceQueue";
+} from "../src/core/practice-queue";
 import { emptyLibrary, type Video } from "../src/core/types";
-import { youtubeHtml } from "../src/components/youtubeBridge";
+import { youtubeHtml } from "../src/components/youtube-bridge";
 const session = (): ActivePractice => ({
   id: "session",
   startedAt: "2026-10-20",

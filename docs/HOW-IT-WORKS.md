@@ -425,7 +425,7 @@ flowchart TD
   SCR --> STORE["The store : src/services/store.tsx"]
   COMP --> STORE
   SCR --> CORE["Rules : src/core"]
-  STORE --> WRITER["libraryWriter.ts : saves changes one at a time"]
+  STORE --> WRITER["library-writer.ts : saves changes one at a time"]
   WRITER --> CORE
   WRITER --> REPO["Local database : src/services/local"]
   SCR --> SERV["Services : media, cloud, sheets, youtube"]
@@ -530,7 +530,7 @@ sequenceDiagram
 
 ### 7.6 A practice session
 
-The Practice screen builds a queue with `src/core/practiceQueue.ts`. Videos with
+The Practice screen builds a queue with `src/core/practice-queue.ts`. Videos with
 more stars are picked earlier more often, and dances take turns. A timer counts
 only while the video is really playing, then offers a break.
 
@@ -567,9 +567,9 @@ The Today screen shows **Daily Picks**, chosen by `src/core/recommendations.ts`.
 | Add video screen | `src/app/(tabs)/upload.tsx` |
 | Practice screen | `src/app/(tabs)/practice.tsx` |
 | The video screen, loop, speed, mirror, trim | `src/app/video/[id].tsx` |
-| The player inside a practice session | `src/components/PracticeVideo.tsx` |
+| The player inside a practice session | `src/components/practice-video.tsx` |
 | How Daily Picks are chosen | `src/core/recommendations.ts` |
-| How a practice queue is built | `src/core/practiceQueue.ts` |
+| How a practice queue is built | `src/core/practice-queue.ts` |
 | What a video "is" (its fields) | `src/core/types.ts` |
 | Buttons, cards, text styles | `src/components/ui.tsx`, `src/components/theme.ts` |
 | How data is saved | `src/services/store.tsx`, `src/services/local/` |

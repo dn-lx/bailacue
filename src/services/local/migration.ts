@@ -1,7 +1,7 @@
 // Runs when the app starts: copies libraries saved by older app versions (which had
 // accounts) into the local database. The old records are not erased.
 import { emptyLibrary, type Library } from "../../core/types";
-import { readDeviceLibrary } from "./libraryFormat";
+import { readDeviceLibrary } from "./library-format";
 import type { LocalProfile, LocalRepository } from "./types";
 export const LEGACY_LIBRARY_KEY = "bailacue:device-library:v1";
 export interface LegacyLibraries {

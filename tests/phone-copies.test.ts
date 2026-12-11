@@ -40,7 +40,7 @@ vi.mock("expo-file-system", () => ({
     }
   },
 }));
-import { prepareNamedCopy } from "../src/services/phoneCopies.native";
+import { prepareNamedCopy } from "../src/services/phone-copies.native";
 beforeEach(() => {
   io.files.clear();
   io.files.set("file:///owned/input.mp4", new Uint8Array([1, 2, 3]));

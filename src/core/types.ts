@@ -134,8 +134,8 @@ export type Library = {
   youtubeSources?: YouTubeSource[];
   youtubeSettings?: { apiKey: string };
   libraryView?: import("./library").LibraryView;
-  practicePreferences?: import("./practiceQueue").PracticePreferences;
-  activePractice?: import("./practiceQueue").ActivePractice;
+  practicePreferences?: import("./practice-queue").PracticePreferences;
+  activePractice?: import("./practice-queue").ActivePractice;
   deviceLock: boolean;
   reminders: ReminderPreferences;
   connections: Connection[];

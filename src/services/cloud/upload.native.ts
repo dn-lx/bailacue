@@ -2,7 +2,7 @@ import { assertUploadDestination } from "../../core/destination";
 import { File, FileMode, Paths } from "expo-file-system";
 import { fetch as expoFetch } from "expo/fetch";
 import { accessToken } from "./accounts";
-import { uploadFile, type PendingUpload } from "./uploadEngine";
+import { uploadFile, type PendingUpload } from "./upload-engine";
 import { vault } from "./vault";
 import type { CloudFolder, Connection } from "../../core/types";
 export async function uploadVideo(

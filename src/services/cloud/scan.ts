@@ -7,10 +7,10 @@ import type {
   Library,
   SourceRenameProgress,
 } from "../../core/types";
-import { prepareNamedCopy } from "../phoneCopies";
+import { prepareNamedCopy } from "../phone-copies";
 import { deleteMedia } from "../media";
 import { vault } from "./vault";
-import type { PendingUpload } from "./uploadEngine";
+import type { PendingUpload } from "./upload-engine";
 import { provider } from "./provider";
 const active = new Map<string, Promise<void>>();
 export type ScanStore = {

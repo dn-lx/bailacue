@@ -1,6 +1,6 @@
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { Platform } from "react-native";
-import { googleConnectionError, GoogleDriveSetupError } from "./googleError";
+import { googleConnectionError, GoogleDriveSetupError } from "./google-error";
 const readonly = "https://www.googleapis.com/auth/drive.readonly";
 export async function connectGoogle(write = false) {
   try {

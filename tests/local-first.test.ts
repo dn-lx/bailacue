@@ -5,7 +5,7 @@ import { emptyLibrary, type Video } from "../src/core/types";
 import {
   createSqliteRepository,
   type SqlDatabase,
-} from "../src/services/local/sqliteRepository";
+} from "../src/services/local/sqlite-repository";
 import {
   migrateDeviceLibraries,
   LEGACY_LIBRARY_KEY,
@@ -13,7 +13,7 @@ import {
 import { createBackup, readBackup, mergeBackup } from "../src/core/backups";
 import { metadataSnapshot } from "../src/core/sync";
 import { removeLibraryLabel } from "../src/core/labels";
-import { mergeMetadata } from "../src/core/metadataMerge";
+import { mergeMetadata } from "../src/core/metadata-merge";
 import { applyEdits, tablesFor } from "../src/services/sheets/codec";
 export const video = (id = "v1"): Video => ({
   id,

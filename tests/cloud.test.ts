@@ -11,7 +11,7 @@ import { metadataSnapshot, restoreSnapshot } from "../src/core/sync";
 import {
   uploadFile,
   type PendingUpload,
-} from "../src/services/cloud/uploadEngine";
+} from "../src/services/cloud/upload-engine";
 const connection: Connection = {
   id: "c",
   provider: "google-drive",

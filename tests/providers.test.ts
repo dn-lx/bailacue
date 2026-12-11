@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { GoogleDriveProvider } from "../src/services/providers/googleDrive";
+import { GoogleDriveProvider } from "../src/services/providers/google-drive";
 import { resumeUpload } from "../src/services/providers/upload";
 import type { Source, UploadJob } from "../src/services/providers/types";
 const source: Source = {

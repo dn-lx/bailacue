@@ -1,14 +1,14 @@
 // "Storage" screen: connect Google Drive or Dropbox, add folders, refresh them,
 // rename files and disconnect. Opened from Settings.
 import { danceTypes } from "../core/dances";
-import { DancePicker } from "../components/DancePicker";
-import { LabelPicker } from "../components/LabelPicker";
+import { DancePicker } from "../components/dance-picker";
+import { LabelPicker } from "../components/label-picker";
 import { libraryLabels } from "../core/labels";
 import { useEffect, useRef, useState } from "react";
 import { View, Switch } from "react-native";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { GoogleDriveSetupError } from "../services/cloud/googleError";
+import { GoogleDriveSetupError } from "../services/cloud/google-error";
 import {
   Screen,
   Card,

@@ -38,7 +38,7 @@ vi.mock("../src/services/cloud/accounts", () => ({
 }));
 vi.mock("../src/services/cloud/vault", () => ({ vault: { set: vi.fn() } }));
 import { uploadVideo } from "../src/services/cloud/upload.native";
-import type { PendingUpload } from "../src/services/cloud/uploadEngine";
+import type { PendingUpload } from "../src/services/cloud/upload-engine";
 import type { CloudFolder, Connection } from "../src/core/types";
 afterEach(() => {
   vi.unstubAllGlobals();

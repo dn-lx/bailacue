@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runInNewContext } from "node:vm";
 import { readPlaylist, playlistItems } from "../src/services/youtube";
-import { youtubeHtml } from "../src/components/youtubeBridge";
+import { youtubeHtml } from "../src/components/youtube-bridge";
 import { importYouTube } from "../src/core/youtube";
 import { emptyLibrary } from "../src/core/types";
 

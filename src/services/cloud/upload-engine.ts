@@ -1,7 +1,7 @@
 // The resumable upload to Google Drive or Dropbox. It saves its progress after each step.
 // Used by upload.native.ts and upload.web.ts.
 import { safeVideoName } from "../../core/numbering";
-import { mapDriveVideo } from "../providers/googleDrive";
+import { mapDriveVideo } from "../providers/google-drive";
 import { mapDropboxVideo } from "../providers/dropbox";
 import {
   ProviderError,
