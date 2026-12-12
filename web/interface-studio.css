@@ -91,7 +91,6 @@
   #player #media-controls .volume-control,
   #player.browser-wide #media-controls .volume-control {
     grid-area: volume;
-    grid-column: auto;
     width: 100%;
     max-width: none;
     justify-self: stretch;
@@ -100,19 +99,16 @@
   #player #media-controls .speed-label[for="media-quality"],
   #player.browser-wide #media-controls .speed-label[for="media-quality"] {
     grid-area: quality;
-    grid-column: auto;
     justify-self: start;
   }
   #player #media-controls .speed-label[for="media-speed"],
   #player.browser-wide #media-controls .speed-label[for="media-speed"] {
     grid-area: speed;
-    grid-column: auto;
     justify-self: center;
   }
   #player #media-controls .media-display-actions,
   #player.browser-wide #media-controls .media-display-actions {
     grid-area: display;
-    grid-column: auto;
     justify-self: end;
     display: flex;
     gap: 2px;
