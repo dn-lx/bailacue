@@ -585,7 +585,7 @@ The Today screen shows **Daily Picks**, chosen by `src/core/recommendations.ts`.
 | How Daily Picks are chosen | `src/core/recommendations.ts` |
 | How a practice queue is built | `src/core/practice-queue.ts` |
 | What a video "is" (its fields) | `src/core/types.ts` |
-| Buttons, cards, text styles | `src/components/ui.tsx` (icons in `icon.tsx`, buttons in `buttons.tsx`), `src/components/theme.ts` |
+| Buttons, cards, text styles | `src/components/ui.tsx` (icons in `icon.tsx`, buttons in `buttons.tsx`, text in `txt.tsx`), `src/components/theme.ts` |
 | How data is saved | `src/services/store.tsx`, `src/services/local/` |
 | Google Drive and Dropbox | `src/services/cloud/`, `src/services/providers/` |
 | Backup files | `src/core/backups.ts`, `src/core/backup-validation.ts`, `src/app/backups.tsx` |
