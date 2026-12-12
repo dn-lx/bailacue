@@ -137,7 +137,7 @@ flowchart TD
   APP --> CORE["core.mjs : rules (filter, mix, clean data)"]
   APP --> ADM["admin.mjs : sign in, read and save shared data"]
   APP --> PL["player.mjs : video player"]
-  APP --> UI["studio-ui.mjs : label manager and upload page"]
+  APP --> UI["studio-ui.mjs, label-ui.mjs : label manager and upload page"]
   APP --> DR["drive.mjs : talks to Google Drive"]
   APP --> MOD["studio-model.mjs : labels, file numbers"]
   APP --> OPT["optimized-delivery.mjs : list of smaller video copies"]
@@ -562,7 +562,7 @@ The Today screen shows **Daily Picks**, chosen by `src/core/recommendations.ts`.
 | Sign-in, saving to the database | `web/admin.mjs` |
 | How requests reach Neon | `web/neon-compat.mjs` |
 | Who may read or write the database | `neon/access.sql` (must also be run on Neon) |
-| Label manager, upload page | `web/studio-ui.mjs` |
+| Label manager, upload page | `web/studio-ui.mjs`, `web/label-ui.mjs` |
 | Google Drive upload | `web/drive.mjs` |
 | Which videos the server may send | `web/drive-stream.mjs` |
 | Making smaller video copies | `web/browser-compressor.mjs` |
