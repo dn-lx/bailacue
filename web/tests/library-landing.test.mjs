@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { displayTitle, filterVideos } from '../core.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+const app = ['app.js', 'app-markup.mjs', 'app-content.mjs', 'app-pages.mjs', 'app-player-view.mjs'].map(name => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')).join('');
 const a = { id: 'drive:alpha123456789', provider: 'drive', providerId: 'alpha123456789', dance: 'Salsa', title: '0088', filename: '0088.mp4', addedAt: '2026-10-20', size: 100, duration: 40 };
 const b = { id: 'drive:bravo123456789', provider: 'drive', providerId: 'bravo123456789', dance: 'Bachata', title: '0090', filename: '0090.mp4', addedAt: '2026-10-22', size: 200, duration: 120 };
 const c = { id: 'drive:charlie123456', provider: 'drive', providerId: 'charlie123456', dance: 'Salsa', title: '0012', filename: '0012.mp4', addedAt: '2026-10-21', duration: 70 };

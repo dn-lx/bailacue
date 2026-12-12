@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { StudioPlayer } from '../player.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
-const playerSource = readFileSync(new URL('../player.mjs', import.meta.url), 'utf8');
-const css = readFileSync(new URL('../interface.css', import.meta.url), 'utf8');
+const readSources = names => names.map(name => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')).join('');
+const app = readSources(['app.js', 'app-markup.mjs', 'app-content.mjs', 'app-pages.mjs', 'app-player-view.mjs']);
+const playerSource = readSources(['player.mjs', 'player-controls.mjs', 'player-sources.mjs']);
+const interfaceStyles = ['interface-library.css', 'interface-controls.css', 'interface-player.css', 'interface-player-wide.css', 'interface-player-details.css', 'interface-fullscreen.css', 'interface-fullscreen-controls.css', 'interface-studio.css'];
+const css = readSources(interfaceStyles);
 const studioUi = readFileSync(new URL('../studio-ui.mjs', import.meta.url), 'utf8') + readFileSync(new URL('../label-ui.mjs', import.meta.url), 'utf8');
 const netlifyConfig = readFileSync(new URL('../../netlify.toml', import.meta.url), 'utf8');
 
@@ -540,4 +542,10 @@ test('fullscreen explicitly disables native video controls and hides button for 
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
   }
+});
+
+test('interface styles load as one ordered set of parts', () => {
+  const links = [...html.matchAll(/<link rel="stylesheet" href="\/(interface-[a-z-]+\.css)">/g)].map(match => match[1]);
+  assert.deepEqual(links, interfaceStyles);
+  assert.doesNotMatch(html, /href="\/interface\.css"/);
 });

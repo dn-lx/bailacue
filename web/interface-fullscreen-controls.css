@@ -1,0 +1,320 @@
+/* Fullscreen v3: persistent BailaCue controls, arranged in the same vertical
+   order as the normal player: seek / centered transport / utilities. */
+#player #video-only-shell:fullscreen #fullscreen-tap-zone {
+  display: none !important;
+}
+#player #video-only-shell:fullscreen #fullscreen-controls:not([hidden]) {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#player #video-only-shell:fullscreen .fullscreen-bottom {
+  position: absolute !important;
+  display: flex;
+  flex-direction: column;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 0 !important;
+  top: auto !important;
+  transform: translateX(-50%);
+  width: min(100%, 1250px);
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 10px max(15px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(15px, env(safe-area-inset-left));
+  gap: 7px;
+  border-radius: 14px 14px 0 0;
+  border: 1px solid #ffffff29;
+  border-bottom: 0;
+  background: linear-gradient(180deg, #14233aba, #15263af5 22%, #15263af9 100%);
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+#player #video-only-shell:fullscreen .fullscreen-transport {
+  display: grid;
+  grid-template-columns: 44px 64px 44px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(15px, 4vw, 29px);
+}
+#player #video-only-shell:fullscreen .fullscreen-transport .fs-icon {
+  flex: 0 0 auto; width: 44px; height: 44px;
+  min-width: 44px; min-height: 44px;
+  justify-self: center;
+}
+#player #video-only-shell:fullscreen .fullscreen-transport .fs-primary {
+  width: 64px; height: 64px;
+  min-width: 64px; min-height: 64px;
+  padding: 16px;
+}
+#player #video-only-shell:fullscreen .fs-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 12px;
+}
+#player #video-only-shell:fullscreen .fs-progress input {
+  min-width: 0; width: 100%; height: 30px;
+}
+#player #video-only-shell:fullscreen .fs-progress span { min-width: 76px; }
+#player #video-only-shell:fullscreen .fs-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px 44px;
+  align-items: center;
+  gap: clamp(6px, 2vw, 15px);
+  min-width: 0;
+}
+#player #video-only-shell:fullscreen .fs-settings .fs-volume {
+  width: 100%; max-width: 320px; min-width: 0; gap: 7px;
+}
+#player #video-only-shell:fullscreen .fs-settings .fs-volume input {
+  width: 100%; min-width: 35px; flex: 1 1 auto;
+}
+#player #video-only-shell:fullscreen .fs-volume-step {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  flex: 0 0 34px; width: 34px; height: 40px;
+  min-width: 34px; min-height: 40px;
+  border: 1px solid #70829d;
+  border-radius: 9px;
+  background: #263c59;
+  color: #fff;
+  font-size: 20px; line-height: 1;
+  cursor: pointer;
+}
+#player #video-only-shell:fullscreen .fs-settings .fs-mirror,
+#player #video-only-shell:fullscreen .fs-settings .fs-exit {
+  width: 44px; height: 44px;
+  min-width: 44px; min-height: 44px;
+  padding: 10px;
+}
+#player #video-only-shell:fullscreen .fs-settings button:disabled {
+  cursor: not-allowed; opacity: .4;
+}
+#player #video-only-shell:fullscreen .fs-settings .fs-exit {
+  background: #263c59;
+  border: 1px solid #8698b5;
+  border-radius: 10px;
+}
+#player #video-only-shell:fullscreen .fs-settings label {
+  justify-self: end;
+}
+#player #video-only-shell:fullscreen #fullscreen-button {
+  display: none !important;
+}
+@media (max-width: 720px) {
+  #player.browser-wide[open] #public-video-details {
+    margin-top: 10px !important;
+    padding: 15px !important;
+  }
+  #player.browser-wide[open] #full-stage { height: clamp(470px, calc(100dvh - 108px), 830px); }
+  #player .public-video-details .video-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #player .public-video-details .video-info-item:nth-child(2),
+  #player .public-video-details .video-info-item:nth-child(3) { grid-column: span 1; }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #player #video-only-shell:fullscreen .fs-settings {
+    grid-template-columns: minmax(0,1fr) auto 44px 44px;
+  }
+  #player #video-only-shell:fullscreen .fs-settings .fs-volume {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    max-width: none;
+  }
+  #player #video-only-shell:fullscreen .fs-settings label {
+    justify-self: start;
+  }
+  #player #video-only-shell:fullscreen .fullscreen-bottom { gap: 5px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #player #video-only-shell:fullscreen .fullscreen-bottom { gap: 3px; padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  #player #video-only-shell:fullscreen .fullscreen-transport { grid-template-columns: 42px 52px 42px; gap: 15px; }
+  #player #video-only-shell:fullscreen .fullscreen-transport .fs-primary {
+    width: 52px; height: 52px; min-width: 52px; min-height: 52px;
+    padding: 12px;
+  }
+  #player #video-only-shell:fullscreen .fs-progress input { height: 26px; }
+  #player #video-only-shell:fullscreen .fs-settings .fs-volume-step { height: 34px; min-height: 34px; }
+  #player #video-only-shell:fullscreen .fs-settings select { min-height: 38px; }
+}
+
+/* Keep speed beside the display buttons. Phones put volume on its own row. */
+#player #media-controls .player-utilities,
+#player.browser-wide #media-controls .player-utilities {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "volume quality speed display";
+  align-items: center;
+  gap: 10px;
+}
+#player #media-controls .volume-control,
+#player.browser-wide #media-controls .volume-control {
+  grid-area: volume;
+  width: 100%; max-width: 310px; min-width: 0;
+  justify-self: start;
+}
+#player #media-controls .speed-label,
+#player.browser-wide #media-controls .speed-label {
+  grid-area: speed; justify-self: end;
+}
+#player #media-controls .speed-label[for="media-quality"] { grid-area: quality; }
+#player #media-controls .speed-label[hidden] { display: none; }
+#player #media-controls .media-display-actions,
+#player.browser-wide #media-controls .media-display-actions {
+  grid-area: display; justify-self: end; min-width: 0; gap: 6px;
+}
+#player #media-controls #fullscreen-button:not([hidden]),
+#player.browser-wide #media-controls #fullscreen-button:not([hidden]) {
+  display: inline-flex !important;
+  position: static !important;
+  align-items: center; justify-content: center;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  padding: 9px; border-radius: 10px;
+}
+#player #media-controls #fullscreen-button[hidden] { display: none !important; }
+#player #video-only-shell:fullscreen .fs-settings {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+#player #video-only-shell:fullscreen .fs-settings label { justify-self: center; }
+#player #video-only-shell:fullscreen .fs-settings label[hidden] { display: none; }
+#player #video-only-shell:fullscreen .fs-settings:has(label[for="fs-quality"]:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+#player #video-only-shell:fullscreen .fs-display-actions {
+  display: flex; justify-self: end; align-items: center; gap: 6px;
+}
+#player #video-only-shell:fullscreen .fullscreen-transport {
+  grid-template-columns: 44px 58px 44px;
+}
+#player #video-only-shell:fullscreen .fullscreen-transport .fs-primary {
+  width: 58px; height: 58px; min-width: 58px; min-height: 58px; padding: 14px;
+}
+#player #video-details-editor {
+  margin: 0; padding: 0; border: 0;
+}
+#player #video-details-editor .player-info {
+  display: grid !important;
+  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+  gap: 24px; margin: 0; padding: 0; border: 0; max-height: none; overflow: visible;
+}
+#player #video-details-editor .detail-heading {
+  flex-wrap: wrap; gap: 8px; align-items: baseline;
+}
+#player #video-details-editor .metadata-save-status {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+#player #video-details-editor .metadata-save-status .text-button { min-height: 44px; }
+#player #video-details-editor .field input,
+#player #video-details-editor .rating-buttons button { min-height: 44px; }
+#player #video-details-editor #stream-admin { max-width: 100%; overflow-wrap: anywhere; }
+#player .public-video-details .video-info-header { align-items: center; }
+#player .public-video-details .video-info-header p { margin-top: 4px; }
+#player .public-video-details .video-info-header button { min-height: 44px; }
+@media (max-width: 720px) {
+  #player #media-controls .player-utilities,
+  #player.browser-wide #media-controls .player-utilities {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "volume volume volume" "quality speed display";
+    gap: 5px 8px;
+  }
+  #player #media-controls .volume-control,
+  #player.browser-wide #media-controls .volume-control {
+    max-width: none; justify-content: center; justify-self: stretch;
+  }
+  #player #media-controls .speed-label[for="media-quality"] { justify-self: start; }
+  #player #video-only-shell:fullscreen .fs-settings {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "volume volume volume" "mirror speed expand";
+    gap: 5px 8px;
+  }
+  #player #video-only-shell:fullscreen .fs-settings .fs-volume {
+    grid-area: volume; justify-self: stretch; max-width: none;
+  }
+  #player #video-only-shell:fullscreen .fs-settings label { grid-area: speed; justify-self: center; }
+  #player #video-only-shell:fullscreen .fs-display-actions { display: contents; }
+  #player #video-only-shell:fullscreen .fs-mirror { grid-area: mirror; justify-self: start; }
+  #player #video-only-shell:fullscreen .fs-exit { grid-area: expand; justify-self: end; }
+  #player #video-only-shell:fullscreen .fs-settings:has(label[for="fs-quality"]:not([hidden])) {
+    grid-template-columns: auto auto minmax(44px, 1fr) 44px;
+    grid-template-areas: "volume volume volume volume" "quality speed mirror expand";
+  }
+  #player #video-only-shell:fullscreen .fs-settings label[for="fs-quality"] { grid-area: quality; }
+  #player #video-only-shell:fullscreen .fs-settings:has(label[for="fs-quality"]:not([hidden])) label > span {
+    display: none;
+  }
+  #player #video-only-shell:fullscreen .fs-settings:has(label[for="fs-quality"]:not([hidden])) .fs-mirror {
+    justify-self: end;
+  }
+  #player #video-details-editor .player-info { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 380px) {
+  #player #media-controls .speed-label .speed-caption { display: none; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #player #video-only-shell:fullscreen .fullscreen-transport { grid-template-columns: 44px 52px 44px; }
+  #player #video-only-shell:fullscreen .fullscreen-transport .fs-primary {
+    width: 52px; height: 52px; min-width: 52px; min-height: 52px; padding: 12px;
+  }
+}
+
+
+/* Immediate video thumbnail and recoverable startup/buffering feedback. */
+#player #video-frame {
+  position: relative;
+  isolation: isolate;
+  background-color: #101723;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+#player #video-frame[data-starting="true"] > video,
+#player #video-frame[data-starting="true"] > iframe { opacity: 0; }
+#player #video-frame[aria-busy="true"] { animation: none; }
+#player #video-frame[aria-busy="true"]::before {
+  content: "Preparing video…";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 94px 16px 0;
+  background: linear-gradient(180deg, #10172335, #10172388);
+  color: #f4f7fd;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 6px #101723d9;
+  pointer-events: none;
+}
+#player #video-frame[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: -32px 0 0 -22px;
+  border: 3px solid #aac5ff55;
+  border-top-color: #d1e1ff;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: video-loading-spin .8s linear infinite;
+}
+#player .playback-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#player .playback-feedback .playback-status { flex: 1 1 180px; }
+#player .playback-feedback #retry-playback { min-height: 38px; flex: 0 0 auto; }
+#player #retry-playback[hidden] { display: none; }
+@keyframes video-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #player #video-frame[aria-busy="true"]::after { animation: none; }
+}
+

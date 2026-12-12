@@ -555,10 +555,10 @@ The Today screen shows **Daily Picks**, chosen by `src/core/recommendations.ts`.
 | I want to change... | Open |
 |---|---|
 | Text or layout of the page frame | `web/index.html` |
-| Library page, filters, mixes, settings | `web/app.js` |
+| Library page, filters, mixes, settings | `web/app.js` (routing, clicks), `web/app-pages.mjs` (pages), `web/app-player-view.mjs` (player dialog), `web/app-content.mjs` (saving, loading), `web/app-markup.mjs` (HTML helpers) |
 | Filtering, sorting, mix picking rules | `web/core.mjs` |
-| Colours and spacing | `web/styles.css`, `web/studio.css`, `web/interface.css`, `web/polish.css` |
-| The video player | `web/player.mjs` |
+| Colours and spacing | `web/styles.css`, `web/studio.css`, `web/interface-*.css` (eight parts, loaded in the order in `web/index.html`), `web/polish.css` |
+| The video player | `web/player.mjs`, `web/player-controls.mjs` (buttons, fullscreen), `web/player-sources.mjs` (renditions, YouTube) |
 | Sign-in, saving to the database | `web/admin.mjs` |
 | How requests reach Neon | `web/neon-compat.mjs` |
 | Who may read or write the database | `neon/access.sql` (must also be run on Neon) |
