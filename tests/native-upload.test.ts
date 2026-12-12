@@ -12,6 +12,9 @@ vi.mock("expo-file-system", () => ({
   File: class {
     exists = true;
     size = io.size;
+    async digest() {
+      return "synthetic-digest";
+    }
     open() {
       return {
         offset: 0,
@@ -86,6 +89,8 @@ it.each(["google-drive", "dropbox"] as const)(
             size: String(io.size),
           };
     io.request.mockImplementation(async (url: string, init: RequestInit) => {
+      // Before uploading, Drive is asked whether the folder already holds these bytes.
+      if (url.includes("/drive/v3/files?q=")) return json({ files: [] });
       if (url.includes("generateIds")) return json({ ids: ["reserved"] });
       if (
         url.includes("get_metadata") ||
