@@ -1,6 +1,6 @@
+import { validatePortableLibrary } from "../../core/backup-validation";
 import {
   canonical,
-  validatePortableLibrary,
   type BackupEnvelope,
   type PortableLibrary,
 } from "../../core/backups";

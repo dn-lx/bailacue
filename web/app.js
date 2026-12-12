@@ -10,7 +10,8 @@ import { cancelStreamUpload } from './stream-admin.mjs';
 import { parseOptimizedManifest } from './optimized-delivery.mjs';
 import { DriveConnection } from './drive.mjs';
 import { StudioPlayer } from './player.mjs';
-import { labelPicker, renderLabelManager, renderUpload, uploadRunning } from './studio-ui.mjs';
+import { renderUpload, uploadRunning } from './studio-ui.mjs';
+import { labelPicker, renderLabelManager } from './label-ui.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const page = $('#page');

@@ -580,15 +580,15 @@ The Today screen shows **Daily Picks**, chosen by `src/core/recommendations.ts`.
 | Practice screen | `src/features/practice/` |
 | Cloud storage screen | `src/features/storage/` |
 | YouTube import screen | `src/features/youtube/` |
-| The video screen, loop, speed, mirror, trim | `src/app/video/[id].tsx` |
+| The video screen, loop, speed, mirror, trim | `src/app/video/[id].tsx` (loads the video), `src/components/video-player/` (the player and its parts) |
 | The player inside a practice session | `src/components/practice-video.tsx` |
 | How Daily Picks are chosen | `src/core/recommendations.ts` |
 | How a practice queue is built | `src/core/practice-queue.ts` |
 | What a video "is" (its fields) | `src/core/types.ts` |
-| Buttons, cards, text styles | `src/components/ui.tsx`, `src/components/theme.ts` |
+| Buttons, cards, text styles | `src/components/ui.tsx` (icons in `icon.tsx`, buttons in `buttons.tsx`), `src/components/theme.ts` |
 | How data is saved | `src/services/store.tsx`, `src/services/local/` |
 | Google Drive and Dropbox | `src/services/cloud/`, `src/services/providers/` |
-| Backup files | `src/core/backups.ts`, `src/app/backups.tsx` |
+| Backup files | `src/core/backups.ts`, `src/core/backup-validation.ts`, `src/app/backups.tsx` |
 | Google Sheets sync | `src/services/sheets/` |
 | Trimming video on the phone itself | `modules/baila-media/` |
 

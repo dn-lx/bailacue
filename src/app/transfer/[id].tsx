@@ -31,6 +31,7 @@ import { vault } from "../../services/cloud/vault";
 import { uploadVideo } from "../../services/cloud/upload";
 import type { PendingUpload } from "../../services/cloud/upload-engine";
 import { deleteMedia } from "../../services/media";
+import { UploadResult } from "../../components/transfer/upload-result";
 export default function Transfer() {
   const {
     id,
@@ -288,25 +289,7 @@ export default function Transfer() {
       }
     >
       {confirmedId ? (
-        <Card>
-          <Badge tone="accent">UPLOAD CONFIRMED</Badge>
-          <Txt>
-            {job?.reusedDuplicate
-              ? "This same video was already in this folder, so BailaCue reused the existing file."
-              : "Your video is saved online in this folder."}{" "}
-            Your notes, ratings and practice sections came along.
-          </Txt>
-          <Button
-            onPress={() =>
-              router.replace({
-                pathname: "/video/[id]",
-                params: { id: confirmedId },
-              })
-            }
-          >
-            Open video
-          </Button>
-        </Card>
+        <UploadResult job={job} confirmedId={confirmedId} />
       ) : video && !video.remote ? (
         <>
           <Card>

@@ -1,29 +1,18 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking, Switch, View } from "react-native";
+import { Button, Card, Screen, Txt } from "../components/ui";
+import { type BackupEnvelope } from "../core/backups";
+import { type SheetBook } from "../services/sheets/client";
 import {
-  Button,
-  Card,
-  Chip,
-  Field,
-  Screen,
-  Txt,
-  layout,
-} from "../components/ui";
-import { mergeBackup, type BackupEnvelope } from "../core/backups";
-import { metadataSnapshot } from "../core/sync";
-import { emptyLibrary } from "../core/types";
-import { makeBackup } from "../services/backup";
-import { spreadsheetId, type SheetBook } from "../services/sheets/client";
-import { titles } from "../services/sheets/codec";
-import {
-  clientFor,
   stateKey,
   syncSheet,
   type SheetSyncState,
 } from "../services/sheets/sync";
 import { configureBackgroundSync } from "../services/sheets/background";
 import { useLibrary } from "../services/store";
+import { RecoverMetadata } from "../components/sheets/recover-metadata";
+import { ConnectedSpreadsheet } from "../components/sheets/connected-spreadsheet";
+import { ChooseDestination } from "../components/sheets/choose-destination";
 export default function Sheets() {
   const { library, getLibrary, commit, repository, profileId } = useLibrary();
   const [state, setState] = useState<SheetSyncState>();
@@ -130,276 +119,46 @@ export default function Sheets() {
         </Txt>
       </Card>
       {state?.spreadsheetId ? (
-        <Card>
-          <Txt size={21} weight="display">
-            Connected spreadsheet
-          </Txt>
-          <Txt>{state.message ?? "Ready to sync"}</Txt>
-          <Txt>
-            Last successful sync:{" "}
-            {state.lastSuccess
-              ? new Date(state.lastSuccess).toLocaleString()
-              : "Waiting for first sync"}
-          </Txt>
-          <Txt>
-            {state.pending
-              ? "Phone changes or spreadsheet updates are waiting."
-              : "No changes waiting at the last check."}
-          </Txt>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <Txt style={{ flex: 1 }}>Automatic sync</Txt>
-            <Switch
-              accessibilityLabel="Automatic spreadsheet sync"
-              value={state.enabled}
-              disabled={busy}
-              onValueChange={(enabled) =>
-                void run(async () => {
-                  await save({ ...state, enabled });
-                  if (enabled) await sync();
-                })
-              }
-            />
-          </View>
-          <Button
-            disabled={busy || !state.enabled}
-            loading={busy}
-            onPress={() => void run(() => sync())}
-          >
-            Sync now
-          </Button>
-          <Button
-            variant="soft"
-            onPress={() =>
-              void Linking.openURL(
-                "https://docs.google.com/spreadsheets/d/" + state.spreadsheetId,
-              )
-            }
-          >
-            Open spreadsheet
-          </Button>
-          {state.conflicts?.length ? (
-            <>
-              <Txt weight="bold">Review conflicting changes</Txt>
-              <Txt>
-                Both versions changed {state.conflicts.slice(0, 8).join(", ")}.
-                Choose which conflicting values to keep. Other edits are
-                combined and versions remain recoverable.
-              </Txt>
-              {state.conflictDetails?.map((detail) => (
-                <View key={detail.field} style={{ gap: 4 }}>
-                  <Txt weight="bold">{detail.field}</Txt>
-                  <Txt>Phone: {detail.phone}</Txt>
-                  <Txt>Spreadsheet: {detail.sheet}</Txt>
-                </View>
-              ))}
-              <Button
-                disabled={busy}
-                onPress={() => void run(() => sync("phone"))}
-              >
-                Keep phone’s conflicting values
-              </Button>
-              <Button
-                disabled={busy}
-                variant="soft"
-                onPress={() => void run(() => sync("sheet"))}
-              >
-                Keep spreadsheet’s conflicting values
-              </Button>
-            </>
-          ) : null}
-          <Button
-            disabled={busy}
-            variant="soft"
-            onPress={() =>
-              void run(async () => {
-                setVersions(
-                  await clientFor(getLibrary(), state.connectionId).history(
-                    state.spreadsheetId,
-                  ),
-                );
-              })
-            }
-          >
-            Find spreadsheet recovery versions
-          </Button>
-          {versions.map((version) => (
-            <Button
-              key={version.id}
-              variant="ghost"
-              disabled={busy}
-              onPress={() =>
-                void run(async () => setRecovery(await version.load()))
-              }
-            >
-              Review {new Date(version.savedAt).toLocaleString()}
-            </Button>
-          ))}
-          <Button
-            variant="ghost"
-            disabled={busy}
-            onPress={() =>
-              void run(async () => {
-                await save({ ...state, enabled: false });
-                setNotice(
-                  "Automatic sync paused. The spreadsheet and all recovery versions are kept.",
-                );
-              })
-            }
-          >
-            Pause sync
-          </Button>
-        </Card>
+        <ConnectedSpreadsheet
+          state={state}
+          busy={busy}
+          run={run}
+          save={save}
+          sync={sync}
+          setVersions={setVersions}
+          getLibrary={getLibrary}
+          versions={versions}
+          setRecovery={setRecovery}
+          setNotice={setNotice}
+        />
       ) : null}
       {recovery ? (
-        <Card>
-          <Txt size={21} weight="display">
-            Recover saved metadata
-          </Txt>
-          <Txt>
-            {recovery.library.videos.length} videos ·{" "}
-            {recovery.library.labels?.length ?? 0} labels · saved{" "}
-            {new Date(recovery.createdAt).toLocaleString()}. Matching metadata
-            will use this version. Existing phone copies and current-only items
-            are kept.
-          </Txt>
-          <Button
-            disabled={busy}
-            onPress={() =>
-              void run(async () => {
-                if (!repository) return;
-                await repository.checkpoint(
-                  profileId,
-                  "Before spreadsheet recovery",
-                  getLibrary(),
-                );
-                await commit((l) => mergeBackup(recovery.library, l, "backup"));
-                setRecovery(undefined);
-                setNotice(
-                  "Recovery saved on your phone. The recovered metadata will sync next.",
-                );
-              })
-            }
-          >
-            Confirm recovery
-          </Button>
-          <Button variant="ghost" onPress={() => setRecovery(undefined)}>
-            Cancel
-          </Button>
-        </Card>
-      ) : null}
-      <Card>
-        <Txt size={21} weight="display">
-          {state?.spreadsheetId
-            ? "Choose another destination"
-            : "Connect a spreadsheet"}
-        </Txt>
-        <Txt>
-          Google Drive write permission and Google Sheets API are required. Use
-          a spreadsheet owned by an account you connect here. BailaCue creates
-          six named tabs; other tabs are preserved.
-        </Txt>
-        <View style={layout.wrap}>
-          {accounts.map((c) => (
-            <Chip
-              key={c.id}
-              selected={connectionId === c.id}
-              onPress={() => {
-                setConnectionId(c.id);
-                setBook(undefined);
-              }}
-            >
-              {c.email || c.name}
-            </Chip>
-          ))}
-        </View>
-        {!accounts.length ? (
-          <Txt>
-            Connect Google Drive and allow uploads in Video storage first.
-          </Txt>
-        ) : null}
-        <Button variant="ghost" onPress={() => router.push("/storage")}>
-          Manage Google accounts
-        </Button>
-        <Button
-          disabled={busy || !connectionId}
-          onPress={() =>
-            void run(async () => {
-              const b = await makeBackup(getLibrary());
-              const remote = await clientFor(getLibrary(), connectionId).create(
-                b,
-              );
-              await connected(remote.book.spreadsheetId, b.library);
-            })
-          }
-        >
-          Create my BailaCue spreadsheet
-        </Button>
-        <Field
-          label="Existing Google spreadsheet URL or ID"
-          autoCapitalize="none"
-          value={url}
-          onChangeText={(v) => {
-            setUrl(v);
-            setBook(undefined);
-          }}
-          placeholder="https://docs.google.com/spreadsheets/d/…"
+        <RecoverMetadata
+          recovery={recovery}
+          busy={busy}
+          run={run}
+          repository={repository}
+          profileId={profileId}
+          getLibrary={getLibrary}
+          commit={commit}
+          setRecovery={setRecovery}
+          setNotice={setNotice}
         />
-        <Button
-          variant="soft"
-          disabled={busy || !connectionId || !url.trim()}
-          onPress={() =>
-            void run(async () => {
-              setBook(
-                await clientFor(getLibrary(), connectionId).inspect(
-                  spreadsheetId(url),
-                ),
-              );
-            })
-          }
-        >
-          Review spreadsheet
-        </Button>
-        {book ? (
-          <>
-            <Txt weight="bold">{book.properties.title}</Txt>
-            <Txt>
-              {book.sheets.some((s) =>
-                titles.includes(s.properties.title as any),
-              )
-                ? "Existing BailaCue data will be read and compared with your phone. Conflicting changes require review."
-                : "Add BailaCue tabs and a recovery copy of this phone’s library? Existing tabs are kept."}
-            </Txt>
-            <Button
-              disabled={busy}
-              onPress={() =>
-                void run(async () => {
-                  const client = clientFor(getLibrary(), connectionId);
-                  if (
-                    book.sheets.some((s) =>
-                      titles.includes(s.properties.title as any),
-                    )
-                  ) {
-                    await client.read(book.spreadsheetId);
-                    await connected(
-                      book.spreadsheetId,
-                      metadataSnapshot(emptyLibrary()),
-                    );
-                  } else {
-                    const b = await makeBackup(getLibrary());
-                    await client.initialize(book, b);
-                    await connected(book.spreadsheetId, b.library);
-                  }
-                })
-              }
-            >
-              Confirm spreadsheet connection
-            </Button>
-            <Button variant="ghost" onPress={() => setBook(undefined)}>
-              Cancel
-            </Button>
-          </>
-        ) : null}
-      </Card>
+      ) : null}
+      <ChooseDestination
+        state={state}
+        accounts={accounts}
+        connectionId={connectionId}
+        setConnectionId={setConnectionId}
+        setBook={setBook}
+        busy={busy}
+        run={run}
+        getLibrary={getLibrary}
+        connected={connected}
+        url={url}
+        setUrl={setUrl}
+        book={book}
+      />
     </Screen>
   );
 }

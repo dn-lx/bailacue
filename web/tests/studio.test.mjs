@@ -4,7 +4,7 @@ import { cleanState, emptyState, filterVideos, SOURCES } from '../core.mjs';
 import { cleanLabels, cleanDetails, createLabel, seedLabels, nextNumber, numberedName, mapDriveFile } from '../studio-model.mjs';
 import { DriveConnection, acknowledgedOffset } from '../drive.mjs';
 import { JSDOM } from 'jsdom';
-import { labelPicker, renderLabelManager } from '../studio-ui.mjs';
+import { labelPicker, renderLabelManager } from '../label-ui.mjs';
 
 test('labels distinguish their type, deduplicate Unicode/case/spacing and keep deleted suggestions deleted', () => {
   const labels = seedLabels();

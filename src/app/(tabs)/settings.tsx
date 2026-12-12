@@ -2,7 +2,6 @@ import Constants from "expo-constants";
 import { danceTypes } from "../../core/dances";
 import { LabelPicker } from "../../components/label-picker";
 import { libraryLabels } from "../../core/labels";
-import { router } from "expo-router";
 import { useState } from "react";
 import { View, Switch } from "react-native";
 import {
@@ -12,22 +11,18 @@ import {
   Txt,
   Row,
   Chip,
-  Field,
-  Badge,
-  Icon,
   Mark,
   layout,
 } from "../../components/ui";
 import { useLibrary } from "../../services/store";
 import { useTheme } from "../../components/theme";
-import {
-  requestReminderPermission,
-  syncReminders,
-} from "../../services/reminders";
-import { reminderSchedule } from "../../core/reminders";
-import { unlock } from "../../services/lock";
 import { refreshDailyPicks } from "../../core/recommendations";
 import type { Preferences } from "../../core/types";
+import { StorageAccountsSection } from "../../components/settings/storage-accounts-section";
+import { DeviceLockSetting } from "../../components/settings/device-lock-setting";
+import { ReminderSettings } from "../../components/settings/reminder-settings";
+import { DailyPicksSettings } from "../../components/settings/daily-picks-settings";
+import { PrivacyNote } from "../../components/settings/privacy-note";
 export default function Settings() {
   const { library, update } = useLibrary();
   const t = useTheme();
@@ -43,10 +38,7 @@ export default function Settings() {
     <Screen title="Make it your own" subtitle="Your preferences. Your pace.">
       <Card>
         <Row style={{ justifyContent: "space-between" }}>
-          <Row>
-            <Icon name="spark" />
-            <Txt weight="bold">Daily Picks</Txt>
-          </Row>
+          <DailyPicksSettings />
           <Switch
             accessibilityLabel="Daily Picks"
             value={p.picksEnabled}
@@ -255,130 +247,24 @@ export default function Settings() {
           ))}
         </View>
       </Card>
+      <ReminderSettings
+        library={library}
+        update={update}
+        reminderTime={reminderTime}
+        setReminderTime={setReminderTime}
+        quietStart={quietStart}
+        setQuietStart={setQuietStart}
+        quietEnd={quietEnd}
+        setQuietEnd={setQuietEnd}
+        setNotice={setNotice}
+        t={t}
+      />
       <Card>
-        <Txt size={21} weight="display">
-          A gentle nudge to practise
-        </Txt>
-        <Txt>
-          Choose local reminders. Quiet hours move reminders to the next allowed
-          time.
-        </Txt>
-        <Row style={{ flexWrap: "wrap", justifyContent: "center" }}>
-          {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
-            <Chip
-              key={index}
-              selected={library.reminders.weekdays.includes(index + 1)}
-              onPress={() =>
-                update((l) => ({
-                  ...l,
-                  reminders: {
-                    ...l.reminders,
-                    weekdays: l.reminders.weekdays.includes(index + 1)
-                      ? l.reminders.weekdays.filter((d) => d !== index + 1)
-                      : [...l.reminders.weekdays, index + 1],
-                  },
-                }))
-              }
-            >
-              {day}
-            </Chip>
-          ))}
-        </Row>
-        <Field
-          label="Reminder time (HH:MM)"
-          value={reminderTime}
-          onChangeText={setReminderTime}
+        <DeviceLockSetting
+          library={library}
+          update={update}
+          setNotice={setNotice}
         />
-        <Row>
-          <Field
-            label="Quiet hours start"
-            value={quietStart}
-            onChangeText={setQuietStart}
-          />
-          <Field
-            label="Quiet hours end"
-            value={quietEnd}
-            onChangeText={setQuietEnd}
-          />
-        </Row>
-        <Row style={{ justifyContent: "center" }}>
-          {(["practice", "picks"] as const).map((kind) => (
-            <Chip
-              key={kind}
-              selected={library.reminders.kind === kind}
-              onPress={() =>
-                update((l) => ({ ...l, reminders: { ...l.reminders, kind } }))
-              }
-            >
-              {kind === "practice" ? "Practice" : "Daily Picks"}
-            </Chip>
-          ))}
-        </Row>
-        <Button
-          onPress={async () => {
-            try {
-              const reminders = {
-                ...library.reminders,
-                enabled: true,
-                time: reminderTime,
-                quietStart,
-                quietEnd,
-              };
-              reminderSchedule(reminders);
-              if (!reminders.weekdays.length)
-                throw new Error("Choose at least one day.");
-              if (!(await requestReminderPermission()))
-                throw new Error(
-                  "Notifications are disabled in your phone’s settings. Daily Picks are still available in the app.",
-                );
-              await syncReminders(reminders);
-              update((l) => ({ ...l, reminders }));
-              setNotice("Reminders saved in your phone’s local timezone.");
-            } catch (e) {
-              setNotice((e as Error).message);
-            }
-          }}
-        >
-          Save & enable reminders
-        </Button>
-        {library.reminders.enabled ? (
-          <Button
-            variant="ghost"
-            onPress={async () => {
-              const reminders = { ...library.reminders, enabled: false };
-              await syncReminders(reminders);
-              update((l) => ({ ...l, reminders }));
-              setNotice("Reminders cancelled.");
-            }}
-          >
-            Turn reminders off
-          </Button>
-        ) : null}
-        <Txt size={12} color={t.muted}>
-          Your phone schedules these offline reminders in local time. Delivery
-          may be delayed by battery settings or Do Not Disturb. Open the app to
-          refresh today’s picks. New-video push alerts require the server
-          scheduler and are not enabled in this preview.
-        </Txt>
-      </Card>
-      <Card>
-        <Row style={{ justifyContent: "space-between" }}>
-          <Txt weight="bold" style={{ flex: 1 }}>
-            Protect BailaCue with device lock
-          </Txt>
-          <Switch
-            accessibilityLabel="Protect BailaCue with device lock"
-            value={library.deviceLock}
-            onValueChange={async (deviceLock) => {
-              try {
-                await unlock();
-                update((l) => ({ ...l, deviceLock }));
-              } catch (e) {
-                setNotice((e as Error).message);
-              }
-            }}
-          />
-        </Row>
         <Txt size={12} color={t.muted}>
           Requires your phone’s fingerprint, face or screen lock when reopening
           BailaCue. Imported copies remain in the app’s private storage.
@@ -389,72 +275,9 @@ export default function Settings() {
           <Txt accessibilityRole="alert">{notice}</Txt>
         </Card>
       ) : null}
+      <StorageAccountsSection t={t} library={library} />
       <Card>
-        <Button variant="soft" onPress={() => router.push("/labels")}>
-          Manage labels
-        </Button>
-        <Badge tone="soft">STORAGE & ACCOUNTS</Badge>
-        <Txt size={21} weight="display">
-          Connected when you’re ready
-        </Txt>
-        <Txt color={t.muted}>
-          Connect your own Drive or Dropbox folders. Stream online or keep
-          selected videos on your phone.
-        </Txt>
-        <Button variant="soft" onPress={() => router.push("/backups")}>
-          Backups & recovery
-        </Button>
-        <Button variant="ghost" onPress={() => router.push("/sharing")}>
-          Share provider folders
-        </Button>
-        {library.sources.map((source) => (
-          <View
-            key={source.id}
-            style={{
-              gap: 5,
-              padding: 14,
-              borderWidth: 1,
-              borderColor: t.border,
-              borderRadius: 16,
-            }}
-          >
-            <Txt weight="bold">{source.name}</Txt>
-            <Txt size={13} color={t.muted}>
-              {source.provider === "dropbox" ? "Dropbox" : "Google Drive"} ·{" "}
-              {
-                library.videos.filter((v) =>
-                  v.remote?.sourceIds.includes(source.id),
-                ).length
-              }{" "}
-              videos
-            </Txt>
-            <Txt size={12} color={t.muted}>
-              {
-                library.connections.find((c) => c.id === source.connectionId)
-                  ?.email
-              }
-            </Txt>
-            {source.error ? <Txt size={12}>{source.error}</Txt> : null}
-          </View>
-        ))}
-        <Button variant="soft" onPress={() => router.push("/youtube")}>
-          Manage YouTube playlists
-        </Button>
-        <Button icon="folder" onPress={() => router.push("/storage")}>
-          Manage video storage
-        </Button>
-        <Txt size={13} color={t.muted}>
-          {library.sources.length} folders ·{" "}
-          {library.videos.filter((v) => v.offlineUri).length} phone downloads
-        </Txt>
-      </Card>
-      <Card>
-        <Row>
-          <Icon name="lock" />
-          <Txt size={21} weight="display">
-            Your videos are personal
-          </Txt>
-        </Row>
+        <PrivacyNote />
         <Txt color={t.muted}>
           Imported files are private copies inside BailaCue. Remove a video from
           its detail page to delete its local copy and notes. Your original file

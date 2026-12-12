@@ -3,7 +3,7 @@
 import { MotionProvider } from "../components/motion";
 import { SheetSync } from "../components/sheet-sync";
 import { CloudDiscovery } from "../components/cloud-discovery";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Stack, router } from "expo-router";
 import { View, ActivityIndicator, AppState } from "react-native";
 import { StatusBar } from "expo-status-bar";
