@@ -180,7 +180,7 @@ function playerBridge(enforcePause: boolean) {
       nativeState = data;
       events!.onStateChange({ data });
     },
-    command: window.bailacueCommand as (command: { playing: boolean }) => void,
+    command: window.videoPlayerCommand as (command: { playing: boolean }) => void,
   };
 }
 describe("official iframe pause policy", () => {

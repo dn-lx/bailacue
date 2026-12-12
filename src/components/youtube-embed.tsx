@@ -31,7 +31,7 @@ export default function YouTubeEmbed(props: YouTubeEmbedProps) {
   const command = useCallback(() => {
     const p = latest.current;
     web.current?.injectJavaScript(
-      `window.bailacueCommand&&window.bailacueCommand(${JSON.stringify({ playing: p.playing, rate: p.rate, seek: p.seekRequest })});true;`,
+      `window.videoPlayerCommand&&window.videoPlayerCommand(${JSON.stringify({ playing: p.playing, rate: p.rate, seek: p.seekRequest })});true;`,
     );
   }, []);
   useEffect(() => {

@@ -21,7 +21,7 @@ const EXPECTED_ASSETS = new Set([
 ]);
 
 // This bundle uses the approved blue-and-white dancers logo, unchanged.
-export async function getBailaCueLogoAssets(sourceFile) {
+export async function getLogoAssets(sourceFile) {
   const encoded = (await readFile(sourceFile, 'utf8')).replace(/\s+/g, '');
   const compressed = Buffer.from(encoded, 'base64');
   if (createHash('sha256').update(compressed).digest('hex') !== EXPECTED_SHA256) {
@@ -53,8 +53,8 @@ export async function getBailaCueLogoAssets(sourceFile) {
   return assets;
 }
 
-export async function installBailaCueLogoAssets(sourceFile, destinationDir) {
-  const assets = await getBailaCueLogoAssets(sourceFile);
+export async function installLogoAssets(sourceFile, destinationDir) {
+  const assets = await getLogoAssets(sourceFile);
   for (const [name, content] of assets) await writeFile(join(destinationDir, name), content);
   // Do not expose the base64 build input in the published site.
   await rm(join(destinationDir, 'bailacue-approved-icon-bundle.base64'), { force: true });

@@ -4,7 +4,7 @@
 // Your own things (mix, recent videos) stay in this browser. Shared things go to the database.
 import { STORAGE_KEY, SOURCES, emptyState, cleanState, parseYoutube, displayTitle, localDay, dailyPicks, practiceQueue, filterVideos, embedUrl, clampPlayerHeight, clampMixCount, recordRecent, recentOpenings, moveQueueItem, appendFilteredToMix } from './core.mjs';
 import { cleanLabels, formatTime, normalizeName, newId } from './studio-model.mjs';
-import { BailaCueAdmin } from './admin.mjs';
+import { DanceVideoLibraryAdmin } from './admin.mjs';
 import { parseStreamDelivery, streamThumbnailUrl } from './stream-delivery.mjs';
 import { cancelStreamUpload } from './stream-admin.mjs';
 import { parseOptimizedManifest } from './optimized-delivery.mjs';
@@ -72,7 +72,7 @@ let metadataIslandHideTimeout;
 let removing = null;
 let localPreviewUrl = '';
 const connection = new DriveConnection();
-const admin = new BailaCueAdmin();
+const admin = new DanceVideoLibraryAdmin();
 const streamMap = new Map();
 const optimizedMap = new Map();
 const publishTimers = new Map();

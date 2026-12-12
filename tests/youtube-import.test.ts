@@ -144,7 +144,7 @@ describe("playlist discovery independent of playback", () => {
       },
       { timeout: 1000 },
     );
-    (window.bailacueCommand as (x: unknown) => void)({ playing: false });
+    (window.videoPlayerCommand as (x: unknown) => void)({ playing: false });
     (window.onYouTubeIframeAPIReady as () => void)();
     config!.events.onReady();
     expect(cue).toHaveBeenCalledWith({

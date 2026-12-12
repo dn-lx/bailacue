@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BailaCueAdmin } from '../admin.mjs';
+import { DanceVideoLibraryAdmin } from '../admin.mjs';
 
 const URL = 'https://example.supabase.co';
 const KEY = 'sb_publishable_test_only';
 const OWNER = '11111111-1111-4111-8111-111111111111';
 
 test('a visitor can browse but cannot publish without owner login', async () => {
-  const client = new BailaCueAdmin();
+  const client = new DanceVideoLibraryAdmin();
   client.configure({ supabaseUrl: URL, supabasePublishableKey: KEY });
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, init = {}) => {
@@ -43,14 +43,14 @@ test('verified owner session persists across page loads and controls writes', as
     throw Error('Unexpected request: ' + url);
   };
   try {
-    const admin = new BailaCueAdmin();
+    const admin = new DanceVideoLibraryAdmin();
     assert.equal(admin.configure({ supabaseUrl: URL, supabasePublishableKey: KEY }), true);
     await admin.signIn('owner@example.test', 'fake-password');
     assert.equal(admin.isAdmin, true);
     assert.ok(entries.size);
     await admin.put('labels', { items: [] });
     assert.ok(requests.some(x => x.url.includes('bailacue_web_content') && x.init.headers.Authorization === 'Bearer owner-jwt'));
-    const resumed = new BailaCueAdmin();
+    const resumed = new DanceVideoLibraryAdmin();
     resumed.configure({ supabaseUrl: URL, supabasePublishableKey: KEY });
     assert.equal(await resumed.restore(), true);
     await resumed.signOut();
@@ -74,7 +74,7 @@ test('a non-admin account signs in, persists and cannot write', async () => {
     throw Error('Unexpected request: ' + url);
   };
   try {
-    const admin = new BailaCueAdmin();
+    const admin = new DanceVideoLibraryAdmin();
     admin.configure({ supabaseUrl: URL, supabasePublishableKey: KEY });
     assert.equal(await admin.signIn('another@example.test', 'fake-password'), false);
     assert.equal(admin.isAdmin, false);
@@ -82,7 +82,7 @@ test('a non-admin account signs in, persists and cannot write', async () => {
     assert.equal(entries.size, 1);
     await assert.rejects(() => admin.put('labels', {}), /Only the BailaCue administrator/);
     await assert.rejects(() => admin.remove('labels'), /Only the BailaCue administrator/);
-    const resumed = new BailaCueAdmin();
+    const resumed = new DanceVideoLibraryAdmin();
     resumed.configure({ supabaseUrl: URL, supabasePublishableKey: KEY });
     assert.equal(await resumed.restore(), false);
     assert.equal(resumed.isSignedIn, true);

@@ -1,10 +1,10 @@
-// BailaCueAdmin: the website's only door to the shared database (read, save, sign in).
+// DanceVideoLibraryAdmin: the website's only door to the shared database (read, save, sign in).
 // Used by app.js. It speaks Supabase-style requests; on the Neon version neon-compat.mjs answers them.
 // Public reading/metadata editing and owner-only source management.
 // Only a Supabase publishable key is used in the browser; Postgres RLS owns authorization.
 const SESSION_KEY = 'bailacue:web:admin-session:v1';
 
-export class BailaCueAdmin {
+export class DanceVideoLibraryAdmin {
   constructor() { this.url = ''; this.key = ''; this.session = null; this.isAdmin = false; }
 
   configure(config = {}) {

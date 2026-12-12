@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { getBailaCueLogoAssets } from '../scripts/logo-assets.mjs';
+import { getLogoAssets } from '../scripts/logo-assets.mjs';
 
 const manifest = JSON.parse(await readFile(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
-const assets = await getBailaCueLogoAssets(new URL('../assets/bailacue-approved-icon-bundle.base64', import.meta.url));
+const assets = await getLogoAssets(new URL('../assets/bailacue-approved-icon-bundle.base64', import.meta.url));
 
 function pngInfo(data) {
   assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
@@ -25,7 +25,7 @@ test('approved dancers PNGs are provided at every required platform size', () =>
 });
 
 test('approved art is transparent outside its circle and maskable art has safe padding', () => {
-  // The bundle hash in getBailaCueLogoAssets ensures these are the tested master assets.
+  // The bundle hash in getLogoAssets ensures these are the tested master assets.
   const any = assets.get('bailacue-512.png');
   const maskable = assets.get('bailacue-maskable-512.png');
   assert.ok(any.includes(Buffer.from('tRNS')), 'normal icon needs an alpha channel');
@@ -44,6 +44,6 @@ test('website and PWA metadata use the updated dancers icon everywhere', async (
   assert.match(html, /bailacue-favicon-32\.png\?v=9/);
   assert.match(html, /apple-touch-icon\.png\?v=9/);
   assert.match(html, /class="brand-mark" src="\/assets\/bailacue-logo-64\.png\?v=9"/);
-  assert.match(build, /installBailaCueLogoAssets/);
+  assert.match(build, /installLogoAssets/);
   assert.match(assets.get('bailacue-favicon.svg').toString('utf8'), /data:image\/png;base64/);
 });
