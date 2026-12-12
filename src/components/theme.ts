@@ -59,3 +59,4 @@ export function useTheme() {
       : library.preferences.theme;
   return { ...palettes[mode], dark: mode === "dark" };
 }
+export type Theme = ReturnType<typeof useTheme>;

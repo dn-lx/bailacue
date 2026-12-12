@@ -1,4 +1,5 @@
 // The full-screen video view.
+import type { Theme } from "../theme";
 import { View, Modal, Pressable } from "react-native";
 import { VideoPlayer, VideoView } from "expo-video";
 import { seek } from "../../services/playback";
@@ -23,47 +24,7 @@ export function FullscreenModal({
   setFullscreen: Dispatch<SetStateAction<boolean>>;
   player: VideoPlayer;
   mirror: boolean;
-  t:
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      }
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      };
+  t: Theme;
   video: Video;
   time: number;
   playerReady: boolean;

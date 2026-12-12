@@ -1,4 +1,5 @@
 // The Extra options section: save copy, trim, notes and delete.
+import type { Theme } from "../theme";
 import { VideoContext } from "../video-details";
 import { NotesMoments } from "../notes-moments";
 import { Disclosure } from "../disclosure";
@@ -45,47 +46,7 @@ export function ExtraOptions({
 }: {
   player: VideoPlayer;
   video: Video;
-  t:
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      }
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      };
+  t: Theme;
   start: string;
   setStart: Dispatch<SetStateAction<string>>;
   setLoop: Dispatch<SetStateAction<boolean>>;

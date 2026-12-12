@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { radius, shadow, useTheme } from "./theme";
 import { IconName, Icon } from "./icon";
-import { Txt } from "./ui";
+import { Txt } from "./txt";
 
 export function Button({
   children,

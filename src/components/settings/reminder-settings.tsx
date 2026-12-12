@@ -1,4 +1,5 @@
 // Practice reminder times and quiet hours.
+import type { Theme } from "../theme";
 import { Button, Card, Txt, Row, Chip, Field } from "../ui";
 import {
   requestReminderPermission,
@@ -29,47 +30,7 @@ export function ReminderSettings({
   quietEnd: string;
   setQuietEnd: Dispatch<SetStateAction<string>>;
   setNotice: Dispatch<SetStateAction<string>>;
-  t:
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      }
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      };
+  t: Theme;
 }) {
   return (
     <Card>

@@ -1,4 +1,5 @@
 // Storage and account links.
+import type { Theme } from "../theme";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { Button, Card, Txt, Badge } from "../ui";
@@ -8,47 +9,7 @@ export function StorageAccountsSection({
   t,
   library,
 }: {
-  t:
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      }
-    | {
-        dark: boolean;
-        background: string;
-        surface: string;
-        soft: string;
-        ink: string;
-        muted: string;
-        border: string;
-        primary: string;
-        onPrimary: string;
-        brandBlue: string;
-        brandBlack: string;
-        onBrand: string;
-        accent: string;
-        onAccent: string;
-        heroStart: string;
-        heroMuted: string;
-        videoSalsa: string;
-        videoBachata: string;
-      };
+  t: Theme;
   library: Library;
 }) {
   return (

@@ -60,11 +60,23 @@ export function usePlayerEvents({
       status.remove();
       play.remove();
     };
-  }, [player, loop, start, end, video.id, updateVideo]);
+  }, [
+    player,
+    loop,
+    start,
+    end,
+    video.id,
+    updateVideo,
+    current,
+    lastSaved,
+    setTime,
+    setError,
+    setPlaying,
+  ]);
   useEffect(
     () => () => {
       updateVideo(video.id, { resume: current.current });
     },
-    [video.id, updateVideo],
+    [video.id, updateVideo, current],
   );
 }

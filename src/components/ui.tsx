@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { radius, shadow, useTheme } from "./theme";
 import { Icon } from "./icon";
+import { Txt } from "./txt";
 export function Mark({
   size = 44,
   onDark = false,
@@ -31,45 +32,6 @@ export function Mark({
       accessible={false}
       style={{ width: size, height: size }}
     />
-  );
-}
-export function Txt({
-  children,
-  size = 15,
-  color,
-  weight = "regular",
-  style,
-  ...rest
-}: React.ComponentProps<typeof Text> & {
-  size?: number;
-  color?: string;
-  weight?: "regular" | "medium" | "bold" | "display";
-}) {
-  const t = useTheme();
-  return (
-    <Text
-      {...rest}
-      style={[
-        {
-          fontFamily:
-            weight === "display"
-              ? "Outfit_600SemiBold"
-              : weight === "bold"
-                ? "DMSans_700Bold"
-                : weight === "medium"
-                  ? "DMSans_500Medium"
-                  : "DMSans_400Regular",
-          fontSize: size,
-          lineHeight: size * 1.4,
-          color: color ?? t.ink,
-          flexShrink: 1,
-          minWidth: 0,
-        },
-        style,
-      ]}
-    >
-      {children}
-    </Text>
   );
 }
 export function Row({
@@ -257,4 +219,5 @@ export const layout = StyleSheet.create({
 
 // The UI kit is imported from this one file; the parts live in their own files.
 export { Icon, type IconName } from "./icon";
+export { Txt } from "./txt";
 export { Button, Chip, Badge } from "./buttons";
