@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyLibrary, type Video } from "../src/core/types";
+import { emptyLibrary } from "../src/core/types";
 import { addDanceType, migrateLibrary } from "../src/core/dances";
 import { filterVideos, sortVideos } from "../src/core/library";
 import { matchesLabels } from "../src/core/labels";
@@ -11,40 +11,8 @@ import {
   tickPractice,
 } from "../src/core/practice-queue";
 import { choosePicks, ensureDailyPick } from "../src/core/recommendations";
-import {
-  importYouTube,
-  parseYouTubeLink,
-  beginnerYouTube,
-} from "../src/core/youtube";
-import { metadataSnapshot, restoreSnapshot } from "../src/core/sync";
-import {
-  handleYouTubeMessage,
-  youtubeHtml,
-} from "../src/components/youtube-bridge";
-const video = (id: string, changes: Partial<Video> = {}): Video => ({
-  id,
-  title: id,
-  uri: `file:///${id}.mp4`,
-  duration: 10,
-  size: 100,
-  style: "Salsa",
-  labels: [],
-  importance: 5,
-  ratingSet: true,
-  status: "To learn",
-  teacher: "",
-  className: "",
-  location: "",
-  lessonDate: "",
-  createdAt: "2026-10-20T10:00:00Z",
-  resume: 0,
-  segments: [],
-  bookmarks: [],
-  notes: [],
-  available: true,
-  source: "device",
-  ...changes,
-});
+import { video } from "./improvements-helpers";
+
 describe("library upgrades", () => {
   it("migrates bookmarks exactly once and preserves free notes, IDs and times", () => {
     const l = emptyLibrary();
@@ -96,6 +64,7 @@ describe("library upgrades", () => {
     expect(migrateLibrary(l).videos[0].style).toBe("Bachata");
   });
 });
+
 describe("filters and sorting", () => {
   const videos = [
     video("one", { importance: 1 }),
@@ -160,6 +129,7 @@ describe("filters and sorting", () => {
     ).toEqual(["new", "old"]);
   });
 });
+
 describe("daily mix", () => {
   it("defaults to two dance slots even with multiple folders of one dance", () => {
     const l = emptyLibrary();
@@ -194,6 +164,7 @@ describe("daily mix", () => {
     expect(choosePicks(l)).toEqual([]);
   });
 });
+
 describe("continuous practice", () => {
   const l = emptyLibrary();
   l.videos = [
@@ -270,173 +241,5 @@ describe("continuous practice", () => {
     expect(saved.sessions).toHaveLength(1);
     expect(saved.sessions[0].seconds).toBe(1);
     expect(saved.sessions[0].videoIds).toEqual(["s1"]);
-  });
-});
-describe("YouTube", () => {
-  it("parses single videos, shorts and playlist URLs without importing tracking parameters", () => {
-    expect(parseYouTubeLink("https://youtu.be/Zb2lLo90a14?si=abc")).toEqual({
-      kind: "video",
-      id: "Zb2lLo90a14",
-    });
-    expect(parseYouTubeLink(beginnerYouTube[0].url)).toEqual({
-      kind: "playlist",
-      id: beginnerYouTube[0].playlistId,
-    });
-    expect(
-      parseYouTubeLink("https://www.youtube.com/shorts/Zb2lLo90a14").kind,
-    ).toBe("video");
-  });
-  it("requires a deliberate choice for combined video/playlist links", () => {
-    const url =
-      "https://www.youtube.com/watch?v=Zb2lLo90a14&list=" +
-      beginnerYouTube[0].playlistId;
-    expect(() => parseYouTubeLink(url)).toThrow(/Choose/);
-    expect(parseYouTubeLink(url, "video").id).toBe("Zb2lLo90a14");
-    expect(parseYouTubeLink(url, "playlist").id).toBe(
-      beginnerYouTube[0].playlistId,
-    );
-  });
-  it("does not add YouTube to Daily Picks or Practice until explicitly included", () => {
-    const l = importYouTube(
-      emptyLibrary(),
-      [
-        {
-          id: "Zb2lLo90a14",
-          title: "Lesson",
-          available: true,
-          embedAllowed: true,
-        },
-      ],
-      "Bachata",
-      [],
-    );
-    expect(choosePicks(l)).toEqual([]);
-    expect(practiceQueue(l, practiceDefaults(l))).toEqual([]);
-  });
-  it("preserves edits when a refreshed YouTube item becomes private", () => {
-    let l = importYouTube(
-      emptyLibrary(),
-      [
-        {
-          id: "Zb2lLo90a14",
-          title: "Lesson",
-          available: true,
-          embedAllowed: true,
-        },
-      ],
-      "Bachata",
-      ["My label"],
-    );
-    const id = l.videos[0].id;
-    l = importYouTube(
-      l,
-      [
-        {
-          id: "Zb2lLo90a14",
-          title: "Private video",
-          available: false,
-          embedAllowed: false,
-          error: "Private video",
-        },
-      ],
-      "Bachata",
-      [],
-    );
-    expect(l.videos[0].id).toBe(id);
-    expect(l.videos[0].available).toBe(false);
-    expect(l.videos[0].title).toBe("Lesson");
-    expect(l.videos[0].labels).toEqual(["My label"]);
-  });
-  it("rejects non-YouTube, scripts and unsupported channel URLs", () => {
-    for (const url of [
-      "javascript:alert(1)",
-      "https://youtube.com.evil.com/watch?v=Zb2lLo90a14",
-      "https://www.youtube.com/@artist",
-    ])
-      expect(() => parseYouTubeLink(url)).toThrow();
-  });
-  it("deduplicates videos across sources while preserving personal edits and source order", () => {
-    const source = {
-      id: "p1",
-      name: "Playlist",
-      playlistId: beginnerYouTube[0].playlistId,
-      defaultStyle: "Bachata",
-      defaultLabels: [],
-      videoIds: ["Zb2lLo90a14"],
-    };
-    const item = {
-      id: "Zb2lLo90a14",
-      title: "Original",
-      available: true,
-      embedAllowed: true,
-    };
-    let l = importYouTube(emptyLibrary(), [item], "Bachata", [], source);
-    l.videos[0] = {
-      ...l.videos[0],
-      importance: 2,
-      ratingSet: true,
-      labels: ["My label"],
-      notes: [{ id: "n", text: "Remember", createdAt: "2020" }],
-    };
-    l = importYouTube(l, [{ ...item, title: "Updated" }], "Salsa", [], {
-      ...source,
-      id: "p2",
-    });
-    expect(l.videos).toHaveLength(1);
-    expect(l.videos[0].youtube?.sourceIds).toEqual(["p1", "p2"]);
-    expect(l.videos[0].importance).toBe(2);
-    expect(l.videos[0].style).toBe("Bachata");
-    expect(l.videos[0].notes).toHaveLength(1);
-    expect(l.videos[0].labels).toEqual(["My label"]);
-    const refreshed = importYouTube(l, [], "Bachata", [], {
-      ...source,
-      videoIds: [],
-    });
-    expect(refreshed.videos[0].youtube?.sourceIds).toEqual(["p2"]);
-  });
-  it("syncs memberships and dance catalog without API keys, local paths or active-session state", () => {
-    let l = importYouTube(
-      migrateLibrary(emptyLibrary()),
-      [
-        {
-          id: "Zb2lLo90a14",
-          title: "Test",
-          available: true,
-          embedAllowed: true,
-        },
-      ],
-      "Bachata",
-      [],
-    );
-    l.youtubeSettings = { apiKey: "PRIVATE_DEVICE_KEY" };
-    const snapshot = metadataSnapshot(l);
-    expect(JSON.stringify(snapshot)).not.toContain("PRIVATE_DEVICE_KEY");
-    const restored = restoreSnapshot(snapshot, emptyLibrary());
-    expect(restored.videos[0].available).toBe(true);
-    expect(restored.videos[0].youtube?.id).toBe("Zb2lLo90a14");
-    expect(restored.youtubeSettings).toBeUndefined();
-  });
-  it("validates bridge identity and playlist IDs, and never embeds a supplied URL", () => {
-    let ids: string[] = [];
-    handleYouTubeMessage(
-      { token: "wrong", kind: "playlist", ids: ["Zb2lLo90a14"] },
-      "right",
-      { onPlaylist: (x) => (ids = x) },
-    );
-    expect(ids).toEqual([]);
-    handleYouTubeMessage(
-      {
-        token: "right",
-        kind: "playlist",
-        ids: ["Zb2lLo90a14", "bad", "Zb2lLo90a14"],
-      },
-      "right",
-      { onPlaylist: (x) => (ids = x) },
-    );
-    expect(ids).toEqual(["Zb2lLo90a14"]);
-    expect(() => youtubeHtml("token", "<script>bad</script>")).toThrow();
-    expect(youtubeHtml("token", "Zb2lLo90a14")).toContain(
-      "https://www.youtube.com/iframe_api",
-    );
   });
 });
